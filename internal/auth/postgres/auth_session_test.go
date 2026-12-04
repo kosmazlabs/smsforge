@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	authhttp "github.com/kosmazlabs/smsforge/internal/auth/httpapi"
 	"github.com/jackc/pgx/v5"
+	authhttp "github.com/kosmazlabs/smsforge/internal/auth/httpapi"
 )
 
 func TestAuthSessionReaderUsesOnlyExactScopedRPC(t *testing.T) {

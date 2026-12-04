@@ -36,13 +36,13 @@ jobs:
       - name: Validate OpenAPI, AsyncAPI, and webhook contracts
         run: python3 scripts/validate-contracts.py
 
-      - name: Scan repository for secrets (Gitleaks)
-        uses: gitleaks/gitleaks-action@cb7149b3d59c9c87195297974f959573895d1e5d # v2.3.7
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan repository for secrets (Gitleaks OSS CLI)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src:ro" zricethezav/gitleaks:v8.24.3 \
+            detect --source /src --config /src/.gitleaks.toml --redact --exit-code 1
 
       - name: Scan dependencies for HIGH/CRITICAL vulnerabilities (Trivy)
-        uses: aquasecurity/trivy-action@b6643a29fcbd7f34b6997bc69f23284015e9c757 # 0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -124,6 +124,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Pull pinned PostgreSQL, GoTrue, and Go images
+        run: |
+          docker pull supabase/postgres:17.6.1.136
+          docker pull supabase/gotrue:v2.189.0
+          docker pull golang:1.26.7-bookworm
 
       - name: Run all migrations, N-1 upgrade, and 170 FORCE-RLS attack suites
         run: bash scripts/test-rls.sh

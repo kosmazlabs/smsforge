@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	authhttp "github.com/kosmazlabs/smsforge/internal/auth/httpapi"
 	platformpostgres "github.com/kosmazlabs/smsforge/internal/platform/postgres"
-	"github.com/jackc/pgx/v5"
 )
 
 type AuthSessionReader struct {
