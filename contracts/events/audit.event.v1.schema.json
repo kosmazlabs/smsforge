@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/audit.event.v1.schema.json",
+  "title": "audit.event v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "audit.event" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "record_type", "record_id", "actor_type", "payload_hash"],
+          "properties": {
+            "action": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "record_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "record_id": { "type": "string", "format": "uuid" },
+            "actor_type": { "enum": ["user", "service", "system", "external"] },
+            "actor_id": { "type": ["string", "null"], "maxLength": 256 },
+            "reason_code": { "type": ["string", "null"], "maxLength": 128 },
+            "before_hash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "after_hash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "payload_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    }
+  ]
+}

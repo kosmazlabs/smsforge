@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/dead-letter.v1.schema.json",
+  "title": "Dead-letter record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dead_letter_id",
+    "source_topic",
+    "source_partition",
+    "source_offset",
+    "original_event",
+    "failure_class",
+    "attempt_count",
+    "stack_fingerprint",
+    "first_failed_at",
+    "last_failed_at"
+  ],
+  "properties": {
+    "dead_letter_id": { "type": "string", "format": "uuid" },
+    "source_topic": { "type": "string", "minLength": 1 },
+    "source_partition": { "type": "integer", "minimum": 0 },
+    "source_offset": { "type": "integer", "minimum": 0 },
+    "original_event": { "$ref": "envelope.schema.json" },
+    "failure_class": {
+      "enum": ["schema", "permanent_domain", "retry_exhausted", "poison", "operator_action"]
+    },
+    "attempt_count": { "type": "integer", "minimum": 1 },
+    "stack_fingerprint": { "type": "string", "minLength": 8, "maxLength": 256 },
+    "first_failed_at": { "type": "string", "format": "date-time" },
+    "last_failed_at": { "type": "string", "format": "date-time" }
+  }
+}

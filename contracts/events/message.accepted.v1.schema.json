@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/message.accepted.v1.schema.json",
+  "title": "message.accepted v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "message.accepted" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message_id", "batch_id", "message_class", "duplicate_policy", "accepted_at"],
+          "properties": {
+            "message_id": { "type": "string", "format": "uuid" },
+            "batch_id": { "type": "string", "format": "uuid" },
+            "message_class": {
+              "enum": ["otp", "transactional", "informational", "commercial"]
+            },
+            "duplicate_policy": {
+              "enum": ["prefer_no_duplicate", "prefer_delivery"]
+            },
+            "accepted_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

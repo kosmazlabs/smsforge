@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.playback_requested.v1.schema.json",
+  "title": "media.playback_requested v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    { "properties": { "event_type": { "const": "media.playback_requested" }, "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["playback_action_id", "source_session_action_id", "session_id", "asset_id", "media_kind", "policy_snapshot_id", "authorization_evidence_id", "site_id", "deployment_epoch"],
+      "properties": {
+        "playback_action_id": { "type": "string", "format": "uuid" },
+        "source_session_action_id": { "type": "string", "format": "uuid" },
+        "session_id": { "type": "string", "format": "uuid" },
+        "asset_id": { "type": "string", "format": "uuid" },
+        "media_kind": { "type": "string", "enum": ["audio", "video", "audio_video"] },
+        "policy_snapshot_id": { "type": "string", "format": "uuid" },
+        "authorization_evidence_id": { "type": "string", "format": "uuid" },
+        "site_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,62}$" },
+        "deployment_epoch": { "type": "integer", "minimum": 1 }
+      },
+      "x-execution-invariants": ["the consumer reloads the exact durable playback action before creating an operation", "current async ownership and deployment epoch are rechecked before every external effect", "no raw token, token digest, URL, object key, storage credential, SDP, RTP data or vendor payload is allowed"]
+    } } }
+  ]
+}

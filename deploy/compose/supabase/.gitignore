@@ -1,0 +1,17 @@
+volumes/db/data
+volumes/storage
+volumes/snippets
+volumes/functions/**
+!volumes/functions/main/
+volumes/functions/main/**
+!volumes/functions/main/index.ts
+!volumes/functions/main/jwt.ts
+!volumes/functions/main/routing.ts
+!volumes/functions/main/jwt-test/
+!volumes/functions/main/jwt-test/index.ts
+.env
+test.http
+docker-compose.override.yml
+.supabase-version
+!.supabase-version
+backups

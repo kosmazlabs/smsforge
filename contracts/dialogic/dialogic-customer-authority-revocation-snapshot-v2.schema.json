@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-revocation-snapshot-v2.schema.json",
+  "title": "Dialogic customer authority revocation snapshot v2",
+  "description": "Signed runtime-v2 revocation state with a persistent monotonic chain and an exact target manifest/trust pin. Schema validation alone does not verify the signature, time relations, sequence continuity, persistence or revocation enforcement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unsigned_envelope", "signature"],
+  "properties": {
+    "unsigned_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "format_version",
+        "revocation_snapshot_id",
+        "revocation_profile",
+        "customer_id",
+        "deployment_id",
+        "site_id",
+        "environment",
+        "target",
+        "chain",
+        "deployment_epoch_window",
+        "validity",
+        "revoked",
+        "secret_and_payload_policy",
+        "signing"
+      ],
+      "properties": {
+        "schema": {"const": "sms.dialogic.customer-authority-revocation-snapshot.v2"},
+        "format_version": {"const": 2},
+        "revocation_snapshot_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "revocation_profile": {"const": "strict-monotonic-signed-snapshot-v2"},
+        "customer_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "deployment_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "site_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+        },
+        "environment": {"const": "production"},
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_id",
+            "manifest_envelope_digest_profile",
+            "manifest_envelope_sha256",
+            "manifest_version",
+            "manifest_revision",
+            "authority_snapshot_id",
+            "authority_sequence",
+            "trust_bundle_id",
+            "trust_bundle_digest_profile",
+            "trust_bundle_sha256",
+            "matching_policy"
+          ],
+          "properties": {
+            "manifest_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+            },
+            "manifest_envelope_digest_profile": {"const": "sha-256-rfc8785-jcs-complete-signed-envelope-v1"},
+            "manifest_envelope_sha256": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256",
+              "description": "SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete signed manifest envelope."
+            },
+            "manifest_version": {"const": 2},
+            "manifest_revision": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "authority_snapshot_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+            },
+            "authority_sequence": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "trust_bundle_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+            },
+            "trust_bundle_digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+            "trust_bundle_sha256": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+            },
+            "matching_policy": {"const": "exact-manifest-envelope-and-trust-bundle"}
+          }
+        },
+        "chain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "previous_sequence",
+            "previous_snapshot_id",
+            "previous_snapshot_envelope_digest_profile",
+            "previous_snapshot_envelope_sha256",
+            "nonce",
+            "sequence_rule",
+            "high_water_scope",
+            "persisted_high_water_rule",
+            "manifest_transition_rule",
+            "publication_rule"
+          ],
+          "properties": {
+            "sequence": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "previous_sequence": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safeNonNegativeInteger"
+            },
+            "previous_snapshot_id": {
+              "oneOf": [
+                {"type": "null"},
+                {"$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"}
+              ]
+            },
+            "previous_snapshot_envelope_digest_profile": {"const": "sha-256-rfc8785-jcs-complete-signed-envelope-v1"},
+            "previous_snapshot_envelope_sha256": {
+              "oneOf": [
+                {"type": "null"},
+                {"$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"}
+              ]
+            },
+            "nonce": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/nonce"
+            },
+            "sequence_rule": {"const": "sequence_equals_previous_sequence_plus_one"},
+            "high_water_scope": {"const": "customer_id+deployment_id+site_id+environment"},
+            "persisted_high_water_rule": {"const": "reject-lower-or-equal-sequence-substitution-allow-exact-high-water-replay"},
+            "manifest_transition_rule": {"const": "sequence-chain-continues-across-manifest-and-trust-revisions"},
+            "publication_rule": {"const": "verify-chain-and-persist-or-match-exact-high-water-before-authorize"}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"sequence": {"const": 1}}, "required": ["sequence"]},
+              "then": {
+                "properties": {
+                  "previous_sequence": {"const": 0},
+                  "previous_snapshot_id": {"type": "null"},
+                  "previous_snapshot_envelope_sha256": {"type": "null"}
+                }
+              },
+              "else": {
+                "properties": {
+                  "previous_sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740990},
+                  "previous_snapshot_id": {
+                    "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+                  },
+                  "previous_snapshot_envelope_sha256": {
+                    "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+                  }
+                }
+              }
+            }
+          ],
+          "description": "The runtime must enforce arithmetic sequence continuity, the exact prior {unsigned_envelope,signature} JCS-envelope link and a crash-safe persisted high-water mark in the declared deployment/site scope. A candidate equal to the persisted sequence is accepted only when its snapshot ID and complete-envelope digest exactly match the stored high-water record; every lower sequence and every equal-sequence substitution is rejected. A manifest or trust-bundle transition cannot reset that scope. JSON Schema cannot compare sequence and previous_sequence."
+        },
+        "deployment_epoch_window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "floor",
+            "ceiling",
+            "bounds",
+            "manifest_epoch_rule",
+            "below_floor",
+            "above_ceiling"
+          ],
+          "properties": {
+            "floor": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "ceiling": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "bounds": {"const": "inclusive"},
+            "manifest_epoch_rule": {"const": "floor_lte_manifest_epoch_lte_ceiling"},
+            "below_floor": {"const": "reject-as-rollback"},
+            "above_ceiling": {"const": "reject-until-new-snapshot"}
+          },
+          "description": "The snapshot is usable only for manifest/runtime epochs in the inclusive range. The verifier must reject floor greater than ceiling and enforce the signed outside-range behavior."
+        },
+        "validity": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/revocationValidity"
+        },
+        "revoked": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_ids",
+            "trust_key_ids",
+            "profile_ids",
+            "evidence_sha256",
+            "decision_ids"
+          ],
+          "properties": {
+            "manifest_ids": {
+              "type": "array",
+              "maxItems": 4096,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+              }
+            },
+            "trust_key_ids": {
+              "type": "array",
+              "maxItems": 4096,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+              }
+            },
+            "profile_ids": {
+              "type": "array",
+              "maxItems": 4096,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+              }
+            },
+            "evidence_sha256": {
+              "type": "array",
+              "maxItems": 4096,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+              }
+            },
+            "decision_ids": {
+              "type": "array",
+              "maxItems": 4096,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifierOrUUID"
+              },
+              "description": "Contains canonical runtime-decision UUIDs and/or DMD decision identifiers. A canonical UUID may also satisfy the generic identifier lexical pattern, so the referenced union deliberately uses anyOf."
+            }
+          },
+          "description": "Every list is a set. Producers serialize each set in ascending UTF-8 code-point order; runtimes reject non-canonical order and any match before issuing a lease."
+        },
+        "secret_and_payload_policy": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/secretAndPayloadPolicy"
+        },
+        "signing": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/signingProfile"
+        }
+      }
+    },
+    "signature": {
+      "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/ed25519Signature"
+    }
+  }
+}

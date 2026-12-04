@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/inbound.received.v1.schema.json",
+  "title": "inbound.received v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "inbound.received" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inbound_id",
+            "short_code_id",
+            "msisdn_token",
+            "keyword",
+            "action",
+            "received_at"
+          ],
+          "properties": {
+            "inbound_id": { "type": "string", "format": "uuid" },
+            "short_code_id": { "type": "string", "format": "uuid" },
+            "msisdn_token": { "type": "string", "minLength": 16, "maxLength": 256 },
+            "keyword": { "enum": ["RET", "IPTAL", "CIKIS", "OTHER"] },
+            "action": { "enum": ["consent_revoke", "forward", "manual_review"] },
+            "body_object_ref": { "type": ["string", "null"], "maxLength": 512 },
+            "received_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

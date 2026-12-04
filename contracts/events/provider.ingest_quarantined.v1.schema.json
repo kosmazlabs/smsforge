@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/provider.ingest_quarantined.v1.schema.json",
+  "title": "provider.ingest_quarantined v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "provider.ingest_quarantined" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quarantine_id",
+            "blob_id",
+            "provider_id",
+            "callback_kind",
+            "reason_code",
+            "observed_at",
+            "quarantined_at"
+          ],
+          "properties": {
+            "quarantine_id": { "type": "string", "format": "uuid" },
+            "blob_id": { "type": "string", "format": "uuid" },
+            "provider_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            },
+            "callback_kind": {
+              "type": "string",
+              "enum": ["delivery", "inbound"]
+            },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "UNKNOWN_DLR_STATUS",
+                "UNSUPPORTED_MO_DATA_CODING",
+                "INVALID_PROVIDER_SEMANTICS"
+              ]
+            },
+            "observed_at": { "type": "string", "format": "date-time" },
+            "quarantined_at": { "type": "string", "format": "date-time" }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "reason_code": { "const": "UNKNOWN_DLR_STATUS" }
+                }
+              },
+              "then": {
+                "properties": {
+                  "callback_kind": { "const": "delivery" }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": { "const": "UNSUPPORTED_MO_DATA_CODING" }
+                }
+              },
+              "then": {
+                "properties": {
+                  "callback_kind": { "const": "inbound" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

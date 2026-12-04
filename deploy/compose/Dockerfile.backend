@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1.11
+
+ARG GO_IMAGE=golang:1.26.7-bookworm
+FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS build
+
+ARG SERVICE
+ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_TIME=unknown
+ARG TARGETOS
+ARG TARGETARCH
+
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY vendor ./vendor
+COPY cmd ./cmd
+COPY internal ./internal
+
+RUN case "${SERVICE}" in \
+      control-api|message-api|pipeline-worker|provider-gateway|smpp-server|integration-gateway|smsforge-cli) ;; \
+      *) echo "unsupported SERVICE build argument" >&2; exit 64 ;; \
+    esac \
+ && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=$TARGETARCH go build -mod=vendor \
+      -trimpath \
+      -ldflags="-s -w \
+        -X github.com/kosmazlabs/smsforge/internal/platform/buildinfo.Version=${VERSION} \
+        -X github.com/kosmazlabs/smsforge/internal/platform/buildinfo.Commit=${COMMIT} \
+        -X github.com/kosmazlabs/smsforge/internal/platform/buildinfo.BuildTime=${BUILD_TIME}" \
+      -o /out/service "./cmd/${SERVICE}" \
+ && printf '%s\n' \
+      'root:x:0:0:root:/root:/sbin/nologin' \
+      'app:x:65532:65532:app:/nonexistent:/sbin/nologin' > /out/passwd \
+ && printf '%s\n' \
+      'root:x:0:' \
+      'app:x:65532:' > /out/group
+
+FROM alpine:3.22.1
+
+COPY --from=build /out/passwd /etc/passwd
+COPY --from=build /out/group /etc/group
+COPY --from=build --chown=65532:65532 /out/service /app/service
+
+USER 65532:65532
+WORKDIR /app
+ENTRYPOINT ["/app/service"]

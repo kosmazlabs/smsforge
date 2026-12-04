@@ -1,0 +1,7 @@
+{
+  "annotations":{"list":[]},"editable":false,"graphTooltip":1,"id":null,"links":[],"liveNow":false,
+  "panels":[
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"max(sms_clickhouse_ingest_lag_seconds) by (dataset)","legendFormat":"{{dataset}}","range":true,"refId":"A"}],"title":"ClickHouse ingest lag","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"max(sms_object_replication_lag_seconds) by (bucket,site_id)","legendFormat":"{{site_id}} {{bucket}}","range":true,"refId":"A"}],"title":"S3 object replication lag","type":"timeseries"}
+  ],"refresh":"30s","schemaVersion":39,"tags":["sms-platform","clickhouse","s3","planned-non-operational"],"templating":{"list":[]},"time":{"from":"now-6h","to":"now"},"timezone":"browser","title":"09 ClickHouse and S3","uid":"sms-clickhouse-s3","version":1
+}

@@ -1,0 +1,321 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: Provider Callback Ingress
+  version: 1.1.0
+  summary: Authenticated Telnyx delivery and inbound callback boundary
+  description: |
+    Production accepts the official Telnyx messaging webhook envelope only.
+    Tenant, provider and messaging-profile identity are deployment configuration,
+    never caller-selected. Local/CI canonical fixtures are documented separately
+    in `x-local-ci-fixture-schema` and are not production request alternatives.
+externalDocs:
+  description: Official Telnyx messaging webhook and signature documentation
+  url: https://developers.telnyx.com/docs/messaging/messages/receiving-webhooks
+servers:
+  - url: https://provider-gateway.internal
+    description: Production ingress; the exact HTTPS authority is deployment configuration.
+tags:
+  - name: provider-callbacks
+paths:
+  /internal/v1/provider/callbacks/delivery:
+    post:
+      operationId: processProviderDeliveryCallback
+      tags: [provider-callbacks]
+      summary: Verify, normalize, deduplicate and atomically apply one final Telnyx DLR
+      description: |
+        Ed25519 verification covers the exact `telnyx-timestamp + "|" + raw_body`
+        bytes before JSON decoding. Success is returned only after encrypted raw
+        evidence and the canonical tenant-scoped transition are durable. Reusing an
+        event identity with different bytes is a conflict.
+      security:
+        - telnyxEd25519: []
+      parameters:
+        - $ref: "#/components/parameters/TelnyxTimestamp"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelnyxDeliveryEnvelope"
+      responses:
+        "200":
+          description: Applied, replayed or deterministically stale
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallbackResult"
+        "400":
+          $ref: "#/components/responses/InvalidCallback"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Quarantined"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /internal/v1/provider/callbacks/inbound:
+    post:
+      operationId: processProviderInboundCallback
+      tags: [provider-callbacks]
+      summary: Verify, normalize, deduplicate and persist one Telnyx inbound SMS
+      description: |
+        The signed raw webhook is encrypted before durable storage. Plaintext source
+        and body never enter the canonical persistence command; the source becomes a
+        tenant-specific HMAC token and encrypted evidence references.
+      security:
+        - telnyxEd25519: []
+      parameters:
+        - $ref: "#/components/parameters/TelnyxTimestamp"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelnyxInboundEnvelope"
+      responses:
+        "200":
+          description: Applied or replayed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallbackResult"
+        "400":
+          $ref: "#/components/responses/InvalidCallback"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Quarantined"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+components:
+  securitySchemes:
+    telnyxEd25519:
+      type: apiKey
+      in: header
+      name: telnyx-signature-ed25519
+      description: |
+        Standard-base64 Ed25519 signature over the exact UTF-8 bytes
+        `telnyx-timestamp + "|" + raw_body`. The projected Telnyx public key is
+        standard base64; callers cannot select it.
+  parameters:
+    TelnyxTimestamp:
+      name: telnyx-timestamp
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: "^(0|[1-9][0-9]*)$"
+      description: Canonical Unix seconds; values outside the five-minute replay window are rejected.
+  schemas:
+    TelnyxDeliveryEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [record_type, id, event_type, occurred_at, payload]
+          properties:
+            record_type:
+              const: event
+            id:
+              type: string
+              format: uuid
+            event_type:
+              const: message.finalized
+            occurred_at:
+              type: string
+              format: date-time
+            payload:
+              $ref: "#/components/schemas/TelnyxDeliveryPayload"
+        meta:
+          type: object
+          additionalProperties: true
+    TelnyxDeliveryPayload:
+      type: object
+      additionalProperties: true
+      required: [record_type, direction, id, messaging_profile_id, to]
+      properties:
+        record_type:
+          const: message
+        direction:
+          const: outbound
+        id:
+          type: string
+          format: uuid
+        messaging_profile_id:
+          type: string
+          format: uuid
+        to:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: true
+            required: [status]
+            properties:
+              status:
+                type: string
+                minLength: 1
+                maxLength: 64
+    TelnyxInboundEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [record_type, id, event_type, occurred_at, payload]
+          properties:
+            record_type:
+              const: event
+            id:
+              type: string
+              format: uuid
+            event_type:
+              const: message.received
+            occurred_at:
+              type: string
+              format: date-time
+            payload:
+              $ref: "#/components/schemas/TelnyxInboundPayload"
+        meta:
+          type: object
+          additionalProperties: true
+    TelnyxInboundPayload:
+      type: object
+      additionalProperties: true
+      required:
+        - record_type
+        - direction
+        - id
+        - type
+        - messaging_profile_id
+        - from
+        - to
+        - text
+        - received_at
+        - media
+      properties:
+        record_type:
+          const: message
+        direction:
+          const: inbound
+        id:
+          type: string
+          format: uuid
+        type:
+          const: SMS
+        messaging_profile_id:
+          type: string
+          format: uuid
+        from:
+          $ref: "#/components/schemas/TelnyxPhoneEndpoint"
+        to:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: "#/components/schemas/TelnyxPhoneEndpoint"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4096
+        received_at:
+          type: string
+          format: date-time
+        media:
+          type: array
+          maxItems: 0
+    TelnyxPhoneEndpoint:
+      type: object
+      additionalProperties: true
+      required: [phone_number]
+      properties:
+        phone_number:
+          type: string
+          pattern: "^\\+[1-9][0-9]{8,14}$"
+    CallbackResult:
+      type: object
+      additionalProperties: false
+      required: [outcome, resource_id]
+      properties:
+        outcome:
+          enum: [applied, replay, stale, unmatched]
+        resource_id:
+          type: string
+          format: uuid
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+    CanonicalDeliveryFixture:
+      type: object
+      additionalProperties: false
+      required: [provider_event_id, provider_message_id, status, provider_occurred_at, received_at, evidence_ref]
+      properties:
+        provider_event_id: {type: string, minLength: 1, maxLength: 200}
+        provider_message_id: {type: string, minLength: 1, maxLength: 128}
+        status: {type: string, minLength: 1, maxLength: 64}
+        provider_occurred_at: {type: string, format: date-time}
+        received_at: {type: string, format: date-time}
+        evidence_ref: {type: string, pattern: "^(evidence|vault|enc)://[^\\s]{3,503}$"}
+    CanonicalInboundFixture:
+      type: object
+      additionalProperties: false
+      required: [provider_inbound_id, short_code, source_token, encrypted_source_ref, encrypted_body_ref, action, received_at]
+      properties:
+        provider_inbound_id: {type: string, minLength: 1, maxLength: 128}
+        short_code: {type: string, pattern: "^[A-Za-z0-9]{2,20}$"}
+        source_token: {type: string, minLength: 1, maxLength: 256}
+        encrypted_source_ref: {type: string, pattern: "^(enc|vault)://[^\\s]{3,503}$"}
+        encrypted_body_ref: {type: string, pattern: "^(enc|vault)://[^\\s]{3,503}$"}
+        action: {type: string, minLength: 1, maxLength: 32}
+        received_at: {type: string, format: date-time}
+  responses:
+    InvalidCallback:
+      description: Malformed, oversized, unknown-field or invalid callback
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing, stale, invalid or unavailable Telnyx authentication
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Event identity conflict or unmatched DLR requiring reconciliation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Quarantined:
+      description: Unknown or unsafe provider outcome was quarantined
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unavailable:
+      description: Durable state transition could not be proven; caller may retry the same bytes
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+x-local-ci-fixture-schema:
+  description: Canonical normalized fixtures accepted only by the explicit local/CI authenticator and decoder.
+  delivery:
+    $ref: "#/components/schemas/CanonicalDeliveryFixture"
+  inbound:
+    $ref: "#/components/schemas/CanonicalInboundFixture"

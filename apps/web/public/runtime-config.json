@@ -1,0 +1,6 @@
+{
+  "environment": "local",
+  "apiBaseUrl": "http://app.sms.localhost:8080",
+  "supabaseUrl": "http://app.sms.localhost:8080",
+  "supabasePublishableKey": "local-publishable-key-from-seed-output"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.playback_operation_completed.v1.schema.json",
+  "title": "media.playback_operation_completed v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    { "properties": { "event_type": { "const": "media.playback_operation_completed" }, "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operation_id", "playback_action_id", "operation", "result_sha256", "outcome", "playback_state", "canonical_error", "reconciliation_required", "site_id", "deployment_epoch"],
+      "properties": {
+        "operation_id": { "type": "string", "format": "uuid" },
+        "playback_action_id": { "type": "string", "format": "uuid" },
+        "operation": { "type": "string", "enum": ["play", "query", "stop"] },
+        "result_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "outcome": { "type": "string", "enum": ["succeeded", "failed", "unknown"] },
+        "playback_state": { "type": "string", "enum": ["playing", "stopped", "failed", "unknown"] },
+        "canonical_error": { "oneOf": [{ "type": "string", "enum": ["invalid_request", "integration_timeout", "integration_temporarily_unavailable", "integration_permanently_rejected", "media_state_conflict", "playback_outcome_unknown"] }, { "type": "null" }] },
+        "reconciliation_required": { "type": "boolean" },
+        "site_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,62}$" },
+        "deployment_epoch": { "type": "integer", "minimum": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "outcome": { "const": "succeeded" } }, "required": ["outcome"] }, "then": { "properties": { "canonical_error": { "type": "null" }, "reconciliation_required": { "const": false } } } },
+        { "if": { "properties": { "outcome": { "const": "failed" } }, "required": ["outcome"] }, "then": { "properties": { "playback_state": { "const": "failed" }, "canonical_error": { "type": "string" }, "reconciliation_required": { "const": false } } } },
+        { "if": { "properties": { "outcome": { "const": "unknown" } }, "required": ["outcome"] }, "then": { "properties": { "playback_state": { "const": "unknown" }, "canonical_error": { "const": "playback_outcome_unknown" }, "reconciliation_required": { "const": true } } } }
+      ],
+      "x-result-invariants": ["a successful or 2xx play/start operation means only that the operation result was durably accepted; it does not prove playback completed", "this event is never media CDR finality, charging authority or billing evidence", "unknown requires reconciliation and never authorizes a blind replay", "no SDP, RTP data, raw vendor payload, token, URL or credential is allowed"]
+    } } }
+  ]
+}

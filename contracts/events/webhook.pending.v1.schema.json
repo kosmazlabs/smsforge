@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/webhook.pending.v1.schema.json",
+  "title": "webhook.pending v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "webhook.pending" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["webhook_event_id", "endpoint_id", "customer_event_type", "payload_ref", "due_at"],
+          "properties": {
+            "webhook_event_id": { "type": "string", "format": "uuid" },
+            "endpoint_id": { "type": "string", "format": "uuid" },
+            "customer_event_type": {
+              "enum": [
+                "message.accepted",
+                "message.delivered",
+                "message.failed",
+                "campaign.started",
+                "campaign.completed",
+                "inbound.received",
+                "consent.changed",
+                "balance.low",
+                "tenant.suspended"
+              ]
+            },
+            "payload_ref": {
+              "type": "string",
+              "pattern": "^db://webhook-deliveries/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "maxLength": 512
+            },
+            "due_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

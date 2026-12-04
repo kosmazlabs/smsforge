@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.asset_accessed.v1.schema.json",
+  "title": "media.asset_accessed v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    { "properties": { "event_type": { "const": "media.asset_accessed" }, "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["access_id", "grant_id", "asset_id", "purpose", "site_id", "deployment_epoch"],
+      "properties": {
+        "access_id": { "type": "string", "format": "uuid" },
+        "grant_id": { "type": "string", "format": "uuid" },
+        "asset_id": { "type": "string", "format": "uuid" },
+        "purpose": { "type": "string", "enum": ["sms_download", "xms_playback_fetch"] },
+        "site_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,62}$" },
+        "deployment_epoch": { "type": "integer", "minimum": 1 }
+      },
+      "x-access-invariants": ["the one-use durable grant was atomically redeemed before publication", "no raw grant token, token digest, URL, object key, storage credential or media bytes is allowed"]
+    } } }
+  ]
+}

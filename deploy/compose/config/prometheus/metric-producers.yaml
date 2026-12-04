@@ -1,0 +1,125 @@
+version: 1
+
+# Only instruments declared by repository source belong in this producer list.
+# The Phase 8 validator derives each Prometheus name from kind + instrument and
+# checks the declaration in source, so this file cannot make a metric real.
+metrics:
+  - prometheus: sms_http_requests_total
+    instrument: sms.http.requests
+    kind: counter
+    source: internal/platform/telemetry/http.go
+  - prometheus: sms_http_request_duration_seconds_bucket
+    instrument: sms.http.request.duration
+    kind: histogram_seconds
+    source: internal/platform/telemetry/http.go
+  - prometheus: sms_message_acceptance_total
+    instrument: sms.message.acceptance
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_messages_accepted_total
+    instrument: sms.messages.accepted
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_messages_rejected_total
+    instrument: sms.messages.rejected
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_message_acceptance_duration_seconds_bucket
+    instrument: sms.message.acceptance.duration
+    kind: histogram_seconds
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_pipeline_events_total
+    instrument: sms.pipeline.events
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_segments_processed_total
+    instrument: sms.segments.processed
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_pipeline_stage_duration_seconds_bucket
+    instrument: sms.pipeline.stage.duration
+    kind: histogram_seconds
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_provider_submit_total
+    instrument: sms.provider.submit
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_provider_duplicate_risk_total
+    instrument: sms.provider.duplicate_risk
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_provider_submit_duration_seconds_bucket
+    instrument: sms.provider.submit.duration
+    kind: histogram_seconds
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_event_dead_letter_total
+    instrument: sms.event.dead_letter
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_integration_requests_total
+    instrument: sms.integration.requests
+    kind: counter
+    source: internal/platform/telemetry/business.go
+  - prometheus: sms_service_ready
+    instrument: sms.service.ready
+    kind: updown
+    source: internal/platform/telemetry/readiness.go
+  - prometheus: sms_build_info
+    instrument: sms.build.info
+    kind: gauge
+    source: internal/platform/telemetry/runtime.go
+
+dashboards:
+  operational:
+    - 01-slo-error-budget.json
+    - 02-message-pipeline.json
+    - 03-provider-route.json
+    - 05-compliance-evidence.json
+  planned:
+    - 04-tenant-quota-abuse.json
+    - 06-billing-ledger-reconciliation.json
+    - 07-postgres-supabase.json
+    - 08-redpanda-redis.json
+    - 09-clickhouse-s3.json
+    - 10-primary-dr-backup.json
+    - 11-release-security.json
+
+alerts:
+  active: rules/sms-platform-alerts.yaml
+
+# These source-less rules are currently loaded and explicitly classified
+# non-operational. They are not an operational
+# capability claim: no repository producer exists, so production
+# readiness must remain fail-closed until each source is implemented and the
+# exact status label is removed.
+missing_source_non_operational:
+  - prometheus: sms_fencing_active_site
+    rule: SMSPlatformSplitBrain
+    reason: active-site fencing producer is not implemented
+  - prometheus: sms_ledger_projection_difference_minor_units
+    rule: SMSPlatformLedgerIntegrityLoss
+    reason: ledger projection-difference producer is not implemented
+  - prometheus: sms_security_data_leak_events_total
+    rule: SMSPlatformActiveDataLeak
+    reason: security data-leak event producer is not implemented
+  - prometheus: sms_postgres_primary_ready
+    rule: SMSPlatformPostgresPrimaryUnavailable
+    reason: PostgreSQL primary readiness producer is not implemented
+  - prometheus: sms_routes_open
+    rule: SMSPlatformAllRoutesClosed
+    reason: route availability producer is not implemented
+  - prometheus: sms_postgres_replication_lag_seconds
+    rule: SMSPlatformReplicationRPOThreat
+    reason: PostgreSQL replication lag producer is not implemented
+  - prometheus: sms_outbox_oldest_age_seconds
+    rule: SMSPlatformPipelineLagHigh
+    reason: durable outbox age producer is not implemented
+  - prometheus: sms_backup_age_seconds
+    rule: SMSPlatformBackupStale
+    reason: verified backup age producer is not implemented
+  - prometheus: sms_certificate_expiry_seconds
+    rule: SMSPlatformCertificateExpiring
+    reason: certificate expiry producer is not implemented
+  - prometheus: sms_capacity_utilization_ratio
+    rule: SMSPlatformCapacityHeadroomLow
+    reason: capacity utilization producer is not implemented

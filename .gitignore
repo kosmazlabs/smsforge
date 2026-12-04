@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+.local/
+.cache/
+.corepack/
+.pnpm-bin/
+.pnpm-store/
+.tmp/
+dist/
+coverage/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.out
+*.test
+*.orig
+*.rej
+.DS_Store
+deploy/offline/bundles/
+docs/evidence/generated/
+
+# Root-level Go binaries produced by `go build ./cmd/<service>` are local
+# artefacts. Container/multi-arch builds publish immutable images instead.
+/control-api
+/integration-gateway
+/message-api
+/pipeline-worker
+/provider-gateway
+/smpp-server
+
+# The parent monorepo ignores every directory named platform/. This project owns
+# internal/platform and must explicitly re-include its source files.
+!internal/platform/
+!internal/platform/**

@@ -1,0 +1,181 @@
+schema_version: 1
+verified_at: "2026-08-26"
+policy:
+  floating_tags_forbidden_in_production: true
+  production_digest_required: true
+  upgrade_requires_adr_and_restore_test: true
+
+toolchains:
+  go:
+    version: "1.26.7"
+    image: "golang:1.26.7-bookworm"
+    digest_arm64: "sha256:6ef6e30f0ea5c384f6d111cf856e024e3086bbdcb1779da3f3b3fbba0aea53d2"
+    source: "https://go.dev/doc/devel/release"
+    rationale: "Pinned to the supported 1.26 line required by the plan; 1.27 stabilization is intentionally deferred."
+  node:
+    version: "24.19.0"
+    image: "node:24.19.0-bookworm-slim"
+    digest_arm64: "sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03"
+    source: "https://nodejs.org/en/about/previous-releases"
+    lifecycle: "LTS"
+  duckdb:
+    version: "1.5.5"
+    image: "duckdb/duckdb:1.5.5@sha256:d17f30055ff2eeb7f45c7ac2b7e574542b91cfc7f41b73c049b99e40f5dc5b73"
+    index_digest: "sha256:d17f30055ff2eeb7f45c7ac2b7e574542b91cfc7f41b73c049b99e40f5dc5b73"
+    digest_amd64: "sha256:6b30fb98356c76437ba0645218fb3fbf4175a153abd6d06cadfe3940b71b40ad"
+    digest_arm64: "sha256:9f3d117a81d5e9d9f4b51fdff582b469cc3d088b2871413d668c134c22cb2bed"
+    source: "https://duckdb.org/docs/current/operations_manual/duckdb_docker"
+    policy: "Independent, network-disabled Parquet interoperability reader used only by the test gate."
+  pnpm:
+    version: "11.23.0"
+    source: "https://registry.npmjs.org/pnpm/latest"
+  helm:
+    version: "4.2.3"
+    commit: "43e8b7f"
+    source: "https://github.com/helm/helm/releases/tag/v4.2.3"
+    binary_url_template: "https://get.helm.sh/helm-v4.2.3-linux-{amd64,arm64}.tar.gz"
+    sha256_linux_amd64: "e9b88b4ee95b18c706839c28d3a0220e5bc470e9cd9262410c90793c45ff8b7c"
+    sha256_linux_arm64: "21abd9354d39b2cd79a8d76be6912cd137a983cbf997193503fb8a6a6e2f2785"
+    rendered_kubernetes_version: "1.33.5"
+    policy: "The checksum-verified official binary renders API, async-primary, warm-standby, and fail-closed attack fixtures."
+
+go_dependencies:
+  pgx:
+    module: "github.com/jackc/pgx/v5"
+    version: "v5.10.0"
+    source: "https://github.com/jackc/pgx/releases/tag/v5.10.0"
+    offline_policy: "go.sum verified and source committed under vendor/"
+  franz_go:
+    module: "github.com/twmb/franz-go"
+    version: "v1.21.6"
+    released_at: "2026-08-12"
+    source: "https://github.com/twmb/franz-go/releases/tag/v1.21.6"
+    producer_policy: "all-ISR acknowledgements, idempotence enabled, synchronous delivery, auto topic creation disabled"
+    offline_policy: "go.sum verified with all transitive modules and source committed under vendor/"
+  pion_secure_media:
+    modules:
+      - module: "github.com/pion/srtp/v3"
+        version: "v3.0.12"
+        source: "https://github.com/pion/srtp/releases/tag/v3.0.12"
+      - module: "github.com/pion/rtcp"
+        version: "v1.2.16"
+        source: "https://github.com/pion/rtcp/releases/tag/v1.2.16"
+      - module: "github.com/pion/rtp"
+        version: "v1.10.2"
+        source: "https://github.com/pion/rtp/releases/tag/v1.10.2"
+    profile_policy: "Local fixture exposes only AES_CM_128_HMAC_SHA1_80 with separate SRTP/SRTCP replay protection; live XMS keying/profile acceptance remains external."
+    offline_policy: "go.sum verified with all transitive modules and source committed under vendor/"
+  x_sync:
+    module: "golang.org/x/sync"
+    version: "v0.22.0"
+    source: "https://pkg.go.dev/golang.org/x/sync@v0.22.0"
+    offline_policy: "go.sum verified and source committed under vendor/"
+  x_text:
+    module: "golang.org/x/text"
+    version: "v0.41.0"
+    source: "https://pkg.go.dev/golang.org/x/text@v0.41.0"
+    security_rationale: "Explicitly pinned above the v0.39.0 fix floor for GO-2026-5970 / CVE-2026-56852."
+    offline_policy: "go.sum verified and source committed under vendor/"
+  opentelemetry:
+    modules:
+      - "go.opentelemetry.io/otel"
+      - "go.opentelemetry.io/otel/metric"
+      - "go.opentelemetry.io/otel/trace"
+      - "go.opentelemetry.io/otel/sdk"
+      - "go.opentelemetry.io/otel/sdk/metric"
+      - "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+      - "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+    version: "v1.45.0"
+    source: "https://github.com/open-telemetry/opentelemetry-go/releases/tag/v1.45.0"
+    transport_policy: "OTLP/HTTP protobuf with gzip, bounded queues/timeouts, HTTPS and normal certificate verification in production"
+    offline_policy: "go.sum verified with all transitive modules and source committed under vendor/"
+
+c_test_dependencies:
+  cisco_libsrtp:
+    version: "2.8.0"
+    tag: "v2.8.0"
+    commit: "24b3bf8f19b6f5ab4cd2bcceb4f4064efca86fd5"
+    source: "https://github.com/cisco/libsrtp/releases/tag/v2.8.0"
+    archive: "third_party/libsrtp/libsrtp-v2.8.0-24b3bf8f.tar.gz"
+    archive_sha256: "063478e368d7cd13d04a908d152a46f90bfa728c4b324be6d413b0b92728207c"
+    license: "BSD-3-Clause-style; exact upstream LICENSE retained"
+    crypto_backend: "internal AES-128 and SHA-1 only; OpenSSL/NSS/MbedTLS disabled"
+    verified_platform: "linux/arm64"
+    verification: "Pinned Go ARM64 manifest digest, network=none; upstream make runtest and Pion v3.0.12 bidirectional RTP/SRTCP interoperability passed"
+    scope: "Independent SRTP/SRTCP local/CI interoperability peer only; forbidden in production images"
+
+supabase:
+  release: "self-hosted/v0.8.0"
+  annotated_tag_object: "e1af732589cd468edb49500ebc04e4367d4c56ad"
+  commit: "241bb11c0627f2981746d37033f57dbfa81d29b0"
+  source: "https://github.com/supabase/supabase/tree/self-hosted/v0.8.0/docker"
+  images:
+    studio: "supabase/studio:2026.08.03-sha-022b374"
+    gateway: "envoyproxy/envoy:v1.39.0"
+    auth: "supabase/gotrue:v2.189.0"
+    postgrest: "postgrest/postgrest:v14.12"
+    realtime: "supabase/realtime:v2.102.3"
+    storage: "supabase/storage-api:v1.60.4"
+    imgproxy: "darthsim/imgproxy:v3.30.1"
+    postgres_meta: "supabase/postgres-meta:v0.96.6"
+    edge_runtime: "supabase/edge-runtime:v1.74.0"
+    postgres: "supabase/postgres:17.6.1.136"
+    supavisor: "supabase/supavisor:2.9.5"
+  verified_digests:
+    postgres:
+      index: "sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00"
+      linux_amd64: "sha256:5a4314708484bec672de2c09653a5c01fb1c84a998564ac231b0325e2238ed5b"
+      linux_arm64: "sha256:a9946f08d31e8eb1149229c94e5c26603a9233116807cbbd93d75179cbac516a"
+
+ci_security:
+  gitleaks:
+    version: "8.30.1"
+    image: "zricethezav/gitleaks:v8.30.1"
+    index_digest: "sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+    linux_amd64: "sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb"
+    linux_arm64: "sha256:6b2d52241f9d176fc59e6e3b026ea52c98f390070587d9475d6ee2bc64941815"
+    source: "https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1"
+  trivy:
+    version: "0.74.0"
+    image: "aquasec/trivy:0.74.0"
+    index_digest: "sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969"
+    linux_amd64: "sha256:ee940acbf1f58ebadb42d01434ce4609530bf1b52536afbd1eee66cd7123c5c9"
+    linux_arm64: "sha256:55ad20f8a239a3e95427e60b8aaea38788550c18a3f1772976bebf732e6ae166"
+    source: "https://github.com/aquasecurity/trivy/releases/tag/v0.74.0"
+
+ci_test:
+  browser_e2e:
+    image: "zenika/alpine-chrome:with-puppeteer"
+    index_digest: "sha256:ee10e24217aa27443e6b58da628f3b09ea9b814459915b8b62fe15a555f9692a"
+    verified_platform: "linux/arm64"
+    chromium_version: "124.0.6367.78"
+    node_version: "20.15.1"
+    source: "https://github.com/Zenika/alpine-chrome/tree/128b2181cd004741897ff36321d2d4dbae7c53af"
+    policy: "The test target uses the immutable digest and network=none; this image is not a production runtime."
+
+local_compose:
+  scope: "local_and_ci_only_not_a_production_manifest"
+  data_plane:
+    redis: "redis:8.10.0-alpine3.23"
+    redpanda: "docker.redpanda.com/redpandadata/redpanda:v26.1.17"
+    clickhouse: "clickhouse/clickhouse-server:26.3.17.110"
+    object_store: "minio/minio:RELEASE.2025-07-23T15-54-02Z"
+    object_store_client: "minio/mc:RELEASE.2025-08-13T08-35-41Z"
+  development_services:
+    mailpit: "axllent/mailpit:v1.30.7"
+    clamav: "clamav/clamav-debian:1.5.4"
+    gateway: "caddy:2.10.2-alpine"
+  observability:
+    otel_collector: "otel/opentelemetry-collector-contrib:0.157.0"
+    alertmanager: "prom/alertmanager:v0.33.1"
+    prometheus: "prom/prometheus:v3.12.0"
+    loki: "grafana/loki:3.7.4"
+    tempo: "grafana/tempo:3.0.2"
+    grafana: "grafana/grafana:13.1.4"
+  application_runtime_bases:
+    go_runtime: "alpine:3.22.1"
+    web_runtime: "nginx:1.29.1-alpine3.22"
+
+digest_resolution:
+  status: "required_before_any_production_manifest"
+  rule: "Resolve every OCI tag to a per-architecture digest in the offline release manifest; tags above define the tested Supabase set."

@@ -1,0 +1,140 @@
+{
+  "schema_version": 2,
+  "rate_unit": "accepted_segments_per_second",
+  "request_contract": {
+    "endpoint": "POST /v1/messages",
+    "max_recipients_per_request": 1000,
+    "credential_source": "mode-0600 file; never a CLI argument or evidence field",
+    "idempotency": "one unique Idempotency-Key per logical request; retries reuse the exact key and body"
+  },
+  "driver_contract": {
+    "default_profile": "preflight",
+    "default_endpoint": "http://api.sms.localhost:8080/v1/messages",
+    "accepted_segment_source": "sum only response.items[].segments for items whose server response status is accepted; offered estimates are never authoritative accepted segments",
+    "remote_authorization": "I_AUTHORIZE_PHASE8_SYNTHETIC_LOAD_TO_THIS_REMOTE_HTTPS_ENDPOINT",
+    "plan_authorization": "I_AUTHORIZE_THE_FULL_PHASE8_PLAN_FOR_THIS_IMMUTABLE_RELEASE",
+    "plan_identity_fields": [
+      "source_revision",
+      "migration_release_sha256",
+      "image_set_sha256",
+      "deployment_manifest_sha256",
+      "environment_manifest_sha256",
+      "driver_source_sha256"
+    ],
+    "authoritative_lanes": {
+      "commercial": {
+        "endpoint": "POST /v1/messages",
+        "server_workflow": "general",
+        "authoritative_class": "commercial",
+        "implemented": true
+      },
+      "transactional": {
+        "endpoint": "UNAVAILABLE",
+        "server_workflow": "UNAVAILABLE",
+        "authoritative_class": "transactional",
+        "implemented": false
+      },
+      "otp": {
+        "endpoint": "UNAVAILABLE",
+        "server_workflow": "UNAVAILABLE",
+        "authoritative_class": "otp",
+        "implemented": false
+      }
+    },
+    "full_pass_policy": "a load-driver result is always acceptance_pass=false; PASS is impossible without separate authoritative reconciliation, companion-scenario evidence and reviewer approval",
+    "retryable_conditions": [
+      "network_error",
+      "http_429",
+      "http_503"
+    ],
+    "evidence_forbidden_fields": [
+      "credential",
+      "token",
+      "password",
+      "message_body",
+      "msisdn",
+      "provider_payload"
+    ]
+  },
+  "traffic_mix": {
+    "message_class_percent": {
+      "commercial": 60,
+      "transactional": 30,
+      "otp": 10
+    },
+    "payload_variants": [
+      "gsm7_single",
+      "gsm7_multipart",
+      "ucs2_single",
+      "ucs2_multipart"
+    ],
+    "recipient_data": "synthetic E.164 only; unique during a run; no real PII"
+  },
+  "profiles": {
+    "preflight": {
+      "acceptance_evidence": false,
+      "required_lanes": [
+        "commercial"
+      ],
+      "phases": [
+        {
+          "name": "preflight",
+          "duration_seconds": 10,
+          "target_segments_per_second": 100,
+          "max_in_flight_requests": 32
+        }
+      ]
+    },
+    "plan": {
+      "acceptance_evidence": true,
+      "required_lanes": [
+        "commercial",
+        "transactional",
+        "otp"
+      ],
+      "phases": [
+        {
+          "name": "warmup",
+          "duration_seconds": 900,
+          "ramp_from_segments_per_second": 300,
+          "target_segments_per_second": 3000,
+          "max_in_flight_requests": 512
+        },
+        {
+          "name": "sustained",
+          "duration_seconds": 7200,
+          "target_segments_per_second": 3000,
+          "max_in_flight_requests": 512,
+          "n_plus_one_required": true
+        },
+        {
+          "name": "peak",
+          "duration_seconds": 600,
+          "target_segments_per_second": 8000,
+          "max_in_flight_requests": 1024,
+          "controlled_backpressure_allowed": true,
+          "recovery_measurement_required": true
+        }
+      ]
+    }
+  },
+  "companion_scenarios": {
+    "campaign_recipient_expansion_minimum": 1000000,
+    "dlr_burst_rate": "at_least_current_submit_segment_rate",
+    "webhook_timeout_percent": 10,
+    "control_plane_load": [
+      "report_query",
+      "export_enqueue_and_poll",
+      "platform_admin_query"
+    ],
+    "post_run_invariants": [
+      "accepted_message_loss_equals_zero",
+      "business_duplicate_count_equals_zero",
+      "negative_wallet_count_equals_zero",
+      "ledger_difference_count_equals_zero",
+      "provider_pacing_within_route_limit",
+      "peak_recovery_queue_drains_within_recorded_capacity_window",
+      "no_disk_connection_or_partition_saturation"
+    ]
+  }
+}

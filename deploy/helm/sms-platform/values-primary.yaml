@@ -1,0 +1,17 @@
+global:
+  environment: production-primary
+  siteRole: primary
+  activationStage: database
+  externalSideEffectsEnabled: false
+
+# Site-specific values must supply deployment/site/epoch identifiers, digest-only
+# images, external dependency CIDRs/releases/digests/readiness evidence, and
+# pre-provisioned Secret references. The initial stage deliberately starts no app.
+# The site file must provide the exact eight per-service image keys declared in
+# values.yaml; each Go image contains its selected binary at /app/service.
+# It must also provide a distinct components.<name>.runtimeSecretRef.name for
+# every enabled backend workload. This overlay intentionally does not override
+# those reviewed per-workload references.
+# media-gateway must retain replicas=0 until a later reviewed release wires the
+# production composition root; its unique runtime Secret reference remains part
+# of the exact primary inventory but is not projected into a Pod.

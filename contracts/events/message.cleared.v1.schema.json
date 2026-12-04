@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/message.cleared.v1.schema.json",
+  "title": "message.cleared v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "message.cleared" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message_id", "compliance_snapshot_id", "policy_version", "cleared_at"],
+          "properties": {
+            "message_id": { "type": "string", "format": "uuid" },
+            "compliance_snapshot_id": { "type": "string", "format": "uuid" },
+            "policy_version": { "type": "string", "minLength": 1 },
+            "cleared_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

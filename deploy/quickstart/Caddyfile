@@ -1,0 +1,53 @@
+{
+  admin off
+  auto_https off
+}
+
+:8080 {
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+  }
+
+  # Same-origin Auth proxy so GoTrue and BFF cookies share http://localhost:8080
+  handle /auth/v1/* {
+    uri strip_prefix /auth/v1
+    reverse_proxy auth:9999
+  }
+
+  handle /v1/messages* {
+    reverse_proxy message-api:8082
+  }
+
+  handle /v1/otp* {
+    reverse_proxy message-api:8082
+  }
+
+  handle /v1/* {
+    reverse_proxy control-api:8081
+  }
+
+  handle /_health/control/ready {
+    rewrite * /health/ready
+    reverse_proxy control-api:8081
+  }
+
+  handle /_health/message/ready {
+    rewrite * /health/ready
+    reverse_proxy message-api:8082
+  }
+
+  handle /_health/provider/ready {
+    rewrite * /health/ready
+    reverse_proxy provider-gateway:8084
+  }
+
+  handle /_health/smpp/ready {
+    rewrite * /health/ready
+    reverse_proxy smpp-server:8085
+  }
+
+  reverse_proxy web:8080
+}

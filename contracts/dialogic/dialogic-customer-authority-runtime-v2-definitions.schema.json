@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-runtime-v2-definitions.schema.json",
+  "title": "Dialogic customer authority runtime v2 shared definitions",
+  "description": "Normative shared shapes for the runtime-v2 manifest, revocation snapshot and decision envelopes. Runtime v2 is distinct from the historical/offline v1 discovery manifest. These shapes carry identifiers, canonical hashes and public capability facts only; they never carry credentials, keys, tokens, raw endpoint values, raw IP addresses, SDP or media payloads.",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonicalUUID": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+){0,15}$"
+    },
+    "identifierOrUUID": {
+      "anyOf": [
+        {"$ref": "#/$defs/identifier"},
+        {"$ref": "#/$defs/canonicalUUID"}
+      ]
+    },
+    "safePositiveInteger": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "safeNonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 43,
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+      "description": "Canonical unpadded base64url encoding of exactly 32 random bytes. A verifier must decode and reject non-canonical encodings."
+    },
+    "ed25519Signature": {
+      "type": "string",
+      "minLength": 88,
+      "maxLength": 88,
+      "pattern": "^[A-Za-z0-9+/]{85}[AQgw]==$",
+      "description": "Canonical standard padded base64 encoding of one 64-byte Ed25519 signature; base64url and unpadded encodings are forbidden."
+    },
+    "signingProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "algorithm",
+        "canonicalization",
+        "message_encoding",
+        "signed_member",
+        "signature_encoding",
+        "key_id",
+        "trust_bundle_id",
+        "trust_bundle_digest_profile",
+        "trust_bundle_sha256"
+      ],
+      "properties": {
+        "profile": {"const": "sms.dialogic.ed25519-rfc8785-jcs.v1"},
+        "algorithm": {"const": "Ed25519"},
+        "canonicalization": {"const": "RFC8785-JCS"},
+        "message_encoding": {"const": "UTF-8"},
+        "signed_member": {"const": "unsigned_envelope"},
+        "signature_encoding": {"const": "base64-standard-padded"},
+        "key_id": {"$ref": "#/$defs/identifier"},
+        "trust_bundle_id": {"$ref": "#/$defs/identifier"},
+        "trust_bundle_digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "trust_bundle_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Must equal the externally pinned trust bundle's bundle_digest.sha256, computed over RFC 8785 JCS UTF-8 bytes of exactly its unsigned_bundle member."
+        }
+      },
+      "description": "The signature is Ed25519 over the exact UTF-8 bytes produced by applying RFC 8785 JCS to the complete unsigned_envelope value. key_id and trust_bundle_sha256 are inside that signed value. No OpenSSL command profile or alternative canonicalization is permitted."
+    },
+    "manifestValidity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issued_at",
+        "not_before",
+        "expires_at",
+        "validity_seconds",
+        "maximum_validity_seconds",
+        "maximum_clock_skew_seconds",
+        "clock_source",
+        "caller_time_override",
+        "time_order_policy",
+        "window_match_policy"
+      ],
+      "properties": {
+        "issued_at": {"$ref": "#/$defs/utcTimestamp"},
+        "not_before": {"$ref": "#/$defs/utcTimestamp"},
+        "expires_at": {"$ref": "#/$defs/utcTimestamp"},
+        "validity_seconds": {"type": "integer", "minimum": 1, "maximum": 900},
+        "maximum_validity_seconds": {"const": 900},
+        "maximum_clock_skew_seconds": {"type": "integer", "minimum": 0, "maximum": 30},
+        "clock_source": {"const": "verifier_runtime_clock_only"},
+        "caller_time_override": {"const": "forbidden"},
+        "time_order_policy": {"const": "issued_at_lte_not_before_lt_expires_at"},
+        "window_match_policy": {"const": "expires_at_minus_not_before_equals_validity_seconds"}
+      },
+      "description": "The runtime verifier must use its current clock, enforce the declared ordering and recompute the duration. Schema range checks alone cannot compare timestamps."
+    },
+    "revocationValidity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issued_at",
+        "next_update",
+        "expires_at",
+        "next_update_interval_seconds",
+        "validity_seconds",
+        "maximum_next_update_interval_seconds",
+        "maximum_validity_seconds",
+        "maximum_clock_skew_seconds",
+        "clock_source",
+        "caller_time_override",
+        "time_order_policy",
+        "interval_match_policy"
+      ],
+      "properties": {
+        "issued_at": {"$ref": "#/$defs/utcTimestamp"},
+        "next_update": {"$ref": "#/$defs/utcTimestamp"},
+        "expires_at": {"$ref": "#/$defs/utcTimestamp"},
+        "next_update_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+        "validity_seconds": {"type": "integer", "minimum": 1, "maximum": 600},
+        "maximum_next_update_interval_seconds": {"const": 300},
+        "maximum_validity_seconds": {"const": 600},
+        "maximum_clock_skew_seconds": {"type": "integer", "minimum": 0, "maximum": 30},
+        "clock_source": {"const": "verifier_runtime_clock_only"},
+        "caller_time_override": {"const": "forbidden"},
+        "time_order_policy": {"const": "issued_at_lt_next_update_lte_expires_at"},
+        "interval_match_policy": {"const": "declared_intervals_must_equal_timestamp_differences"}
+      },
+      "description": "A runtime must reject a missing, stale or expired revocation snapshot and must calculate all intervals from its current clock."
+    },
+    "decisionValidity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issued_at",
+        "not_before",
+        "expires_at",
+        "validity_seconds",
+        "maximum_validity_seconds",
+        "maximum_clock_skew_seconds",
+        "clock_source",
+        "caller_time_override",
+        "time_order_policy",
+        "containment_policy"
+      ],
+      "properties": {
+        "issued_at": {"$ref": "#/$defs/utcTimestamp"},
+        "not_before": {"$ref": "#/$defs/utcTimestamp"},
+        "expires_at": {"$ref": "#/$defs/utcTimestamp"},
+        "validity_seconds": {"type": "integer", "minimum": 1, "maximum": 30},
+        "maximum_validity_seconds": {"const": 30},
+        "maximum_clock_skew_seconds": {"type": "integer", "minimum": 0, "maximum": 5},
+        "clock_source": {"const": "verifier_runtime_clock_only"},
+        "caller_time_override": {"const": "forbidden"},
+        "time_order_policy": {"const": "issued_at_lte_not_before_lt_expires_at"},
+        "containment_policy": {"const": "decision_window_must_be_inside_manifest_and_revocation_windows"}
+      },
+      "description": "A decision is short-lived. Its timestamps never authorize caller-supplied verification_time; the runtime verifies them against its own current clock and both signed parent windows."
+    },
+    "hashedExactValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["representation", "normalization", "value_sha256"],
+      "properties": {
+        "representation": {"const": "exact-utf8-bytes"},
+        "normalization": {"const": "none"},
+        "value_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "description": "Binds one exact runtime string without carrying its raw endpoint, authority or path value. The verifier hashes the exact UTF-8 bytes; trimming, case folding and URI rewriting are forbidden."
+    },
+    "hashedIPAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "canonicalization", "address_sha256"],
+      "properties": {
+        "family": {"enum": ["ipv4", "ipv6"]},
+        "canonicalization": {
+          "enum": ["ipv4-dotted-decimal", "rfc5952-ipv6-lowercase"]
+        },
+        "address_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"family": {"const": "ipv4"}}, "required": ["family"]},
+          "then": {"properties": {"canonicalization": {"const": "ipv4-dotted-decimal"}}}
+        },
+        {
+          "if": {"properties": {"family": {"const": "ipv6"}}, "required": ["family"]},
+          "then": {"properties": {"canonicalization": {"const": "rfc5952-ipv6-lowercase"}}}
+        }
+      ],
+      "description": "Binds one canonical control IP without carrying the raw address."
+    },
+    "controlRoute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preimage", "digest_profile", "sha256"],
+      "properties": {
+        "preimage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "scheme",
+            "base_authority",
+            "allowed_authorities",
+            "base_path",
+            "set_ordering"
+          ],
+          "properties": {
+            "profile": {"const": "sms.dialogic.xms-control-route-preimage.v2"},
+            "scheme": {"const": "https"},
+            "base_authority": {"$ref": "#/$defs/hashedExactValue"},
+            "allowed_authorities": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/hashedExactValue"}
+            },
+            "base_path": {"$ref": "#/$defs/hashedExactValue"},
+            "set_ordering": {"const": "ascending-sha256-lowercase-hex"}
+          }
+        },
+        "digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "description": "sha256 is SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete preimage object. The verifier separately hashes the exact runtime base authority, sole allowed authority and base path into their structured value bindings before computing this digest."
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preimage", "digest_profile", "sha256"],
+      "properties": {
+        "preimage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "egress_transport",
+            "destination_port",
+            "dns_mode",
+            "tls_server_name_verification",
+            "pinned_control_ips",
+            "set_ordering"
+          ],
+          "properties": {
+            "profile": {"const": "sms.dialogic.xms-network-policy-preimage.v2"},
+            "egress_transport": {"const": "tcp"},
+            "destination_port": {"type": "integer", "minimum": 1, "maximum": 65535},
+            "dns_mode": {"const": "pinned-control-ips-only"},
+            "tls_server_name_verification": {"const": "required"},
+            "pinned_control_ips": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/hashedIPAddress"}
+            },
+            "set_ordering": {"const": "family-then-ascending-sha256"}
+          }
+        },
+        "digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "description": "sha256 is SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete preimage object. The runtime canonicalizes and hashes every actual pinned IP first, checks ordering and equality, then computes the outer policy digest."
+    },
+    "certificateAggregateIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "certificate_count", "digest_profile", "sha256"],
+      "properties": {
+        "profile": {
+          "enum": [
+            "sms.dialogic.xms-tls-root-ca-set.v1",
+            "sms.dialogic.xms-tls-client-certificate-chain.v1"
+          ]
+        },
+        "certificate_count": {"type": "integer", "minimum": 1, "maximum": 64},
+        "digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "description": "Secret-free aggregate over parsed public certificate DER. The sha256 value is SHA-256 over an RFC 8785 JCS preimage containing the same fixed profile, certificate_count, explicit ordering rule and individual DER SHA-256 values. Individual certificate hashes and raw PEM/DER are not carried in this signed identity."
+    },
+    "rootCASetIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/certificateAggregateIdentity"},
+        {
+          "properties": {
+            "profile": {"const": "sms.dialogic.xms-tls-root-ca-set.v1"},
+            "certificate_count": {"type": "integer", "minimum": 1, "maximum": 64}
+          }
+        }
+      ],
+      "description": "The digest preimage uses ordering=ascending-sha256-lowercase-hex over a unique root DER set. PEM order is irrelevant and duplicate DER certificates are forbidden."
+    },
+    "clientCertificateChainIdentity": {
+      "allOf": [
+        {"$ref": "#/$defs/certificateAggregateIdentity"},
+        {
+          "properties": {
+            "profile": {"const": "sms.dialogic.xms-tls-client-certificate-chain.v1"},
+            "certificate_count": {"type": "integer", "minimum": 1, "maximum": 16}
+          }
+        }
+      ],
+      "description": "The digest preimage uses ordering=presented-der-chain-order. Presented chain order is significant and duplicate DER certificates are forbidden."
+    },
+    "tlsPublicIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root_ca_set", "client_certificate_chain"],
+      "properties": {
+        "root_ca_set": {"$ref": "#/$defs/rootCASetIdentity"},
+        "client_certificate_chain": {
+          "anyOf": [
+            {"$ref": "#/$defs/clientCertificateChainIdentity"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "description": "Contains public aggregate facts only. It never contains a private key, bearer/basic credential, token, endpoint, raw certificate or raw PEM formatting."
+    },
+    "authorityProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority_profile_id", "evidence_sha256"],
+      "properties": {
+        "authority_profile_id": {"$ref": "#/$defs/identifier"},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "authorityProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint_resolver",
+        "effect_profile_authorizer",
+        "sdp_policy",
+        "media_route_policy",
+        "video_only_3pcc_attestor",
+        "production_create_safety_attestor",
+        "profile_health_attestor"
+      ],
+      "properties": {
+        "endpoint_resolver": {"$ref": "#/$defs/authorityProfile"},
+        "effect_profile_authorizer": {"$ref": "#/$defs/authorityProfile"},
+        "sdp_policy": {"$ref": "#/$defs/authorityProfile"},
+        "media_route_policy": {"$ref": "#/$defs/authorityProfile"},
+        "video_only_3pcc_attestor": {"$ref": "#/$defs/authorityProfile"},
+        "production_create_safety_attestor": {"$ref": "#/$defs/authorityProfile"},
+        "profile_health_attestor": {"$ref": "#/$defs/authorityProfile"}
+      }
+    },
+    "publicCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "profile_id",
+        "evidence_sha256",
+        "set_ordering",
+        "media_kinds",
+        "signaling_modes",
+        "transports",
+        "security_profiles",
+        "audio_codecs",
+        "video_codecs",
+        "supports_rtcp",
+        "supports_srtcp"
+      ],
+      "properties": {
+        "provider_id": {"$ref": "#/$defs/identifier"},
+        "profile_id": {"$ref": "#/$defs/identifier"},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "set_ordering": {"const": "ascending-enum-order"},
+        "media_kinds": {"const": ["audio", "video", "audio_video"]},
+        "signaling_modes": {"const": ["sip_1pcc", "sip_3pcc"]},
+        "transports": {"const": ["rtp_rtcp"]},
+        "security_profiles": {"const": ["srtp_sdes"]},
+        "audio_codecs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["pcma", "pcmu", "g722", "opus"]}
+        },
+        "video_codecs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["h264", "vp8", "vp9", "av1"]}
+        },
+        "supports_rtcp": {"const": true},
+        "supports_srtcp": {"const": true}
+      },
+      "description": "Codec arrays are sets serialized in the enum order shown. A runtime verifier must reject duplicates and non-canonical ordering before hashing or comparing the binding."
+    },
+    "runtimeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "customer_id",
+        "effect",
+        "dmd",
+        "xms",
+        "authority_profiles",
+        "public_capabilities"
+      ],
+      "properties": {
+        "profile": {"const": "sms.dialogic.customer-runtime-binding.v2"},
+        "customer_id": {"$ref": "#/$defs/canonicalUUID"},
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["deployment_id", "deployment_epoch", "site_id", "environment"],
+          "properties": {
+            "deployment_id": {"$ref": "#/$defs/canonicalUUID"},
+            "deployment_epoch": {"$ref": "#/$defs/safePositiveInteger"},
+            "site_id": {"$ref": "#/$defs/identifier"},
+            "environment": {"const": "production"}
+          }
+        },
+        "dmd": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "decision_id",
+            "customer_profile_id",
+            "profile_evidence_sha256",
+            "vendor_id",
+            "product_id",
+            "product_version",
+            "firmware_version",
+            "adapter_id",
+            "wire_contract_id",
+            "authentication_profile_id",
+            "license_profile_id",
+            "live_acceptance_id",
+            "route"
+          ],
+          "properties": {
+            "mode": {"const": "reviewed_adapter"},
+            "decision_id": {"$ref": "#/$defs/identifier"},
+            "customer_profile_id": {"$ref": "#/$defs/identifier"},
+            "profile_evidence_sha256": {"$ref": "#/$defs/sha256"},
+            "vendor_id": {"const": "dialogic-xms"},
+            "product_id": {"$ref": "#/$defs/identifier"},
+            "product_version": {"$ref": "#/$defs/identifier"},
+            "firmware_version": {"$ref": "#/$defs/identifier"},
+            "adapter_id": {"const": "dialogic-xms-rest"},
+            "wire_contract_id": {"$ref": "#/$defs/identifier"},
+            "authentication_profile_id": {"$ref": "#/$defs/identifier"},
+            "license_profile_id": {"$ref": "#/$defs/identifier"},
+            "live_acceptance_id": {"$ref": "#/$defs/identifier"},
+            "route": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "meaning",
+                "requirement_id",
+                "delivery_requirement_id",
+                "media_scope",
+                "trigger_contract_id",
+                "result_contract_id"
+              ],
+              "properties": {
+                "meaning": {"const": "reviewed_adapter"},
+                "requirement_id": {"const": "REQ-MEDIA-DMD-001"},
+                "delivery_requirement_id": {"const": "REQ-MEDIA-DMD-RTP-001"},
+                "media_scope": {"const": "audio_video"},
+                "trigger_contract_id": {"$ref": "#/$defs/identifier"},
+                "result_contract_id": {"$ref": "#/$defs/identifier"}
+              }
+            }
+          }
+        },
+        "xms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider_mode",
+            "provider_id",
+            "app_id",
+            "authentication_profile_id",
+            "authentication_mode",
+            "tls_public_identity",
+            "public_profile_id",
+            "public_profile_evidence_sha256",
+            "video_only_3pcc_profile_id",
+            "video_only_3pcc_evidence_sha256",
+            "production_create_safety_profile_id",
+            "production_create_safety_evidence_sha256",
+            "profile_health_profile_id",
+            "profile_health_evidence_sha256",
+            "control_route",
+            "network_policy"
+          ],
+          "properties": {
+            "provider_mode": {"const": "dialogic_xms_rest"},
+            "provider_id": {"$ref": "#/$defs/identifier"},
+            "app_id": {"$ref": "#/$defs/identifier"},
+            "authentication_profile_id": {"$ref": "#/$defs/identifier"},
+            "authentication_mode": {"enum": ["bearer", "basic", "mtls", "bearer_mtls", "basic_mtls"]},
+            "tls_public_identity": {"$ref": "#/$defs/tlsPublicIdentity"},
+            "public_profile_id": {"const": "dialogic_xms_2_public_call_resource"},
+            "public_profile_evidence_sha256": {"$ref": "#/$defs/sha256"},
+            "video_only_3pcc_profile_id": {"$ref": "#/$defs/identifier"},
+            "video_only_3pcc_evidence_sha256": {"$ref": "#/$defs/sha256"},
+            "production_create_safety_profile_id": {"$ref": "#/$defs/identifier"},
+            "production_create_safety_evidence_sha256": {"$ref": "#/$defs/sha256"},
+            "profile_health_profile_id": {"$ref": "#/$defs/identifier"},
+            "profile_health_evidence_sha256": {"$ref": "#/$defs/sha256"},
+            "control_route": {"$ref": "#/$defs/controlRoute"},
+            "network_policy": {"$ref": "#/$defs/networkPolicy"}
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "authentication_mode": {"enum": ["mtls", "bearer_mtls", "basic_mtls"]}
+                },
+                "required": ["authentication_mode"]
+              },
+              "then": {
+                "properties": {
+                  "tls_public_identity": {
+                    "properties": {
+                      "client_certificate_chain": {"$ref": "#/$defs/clientCertificateChainIdentity"}
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "tls_public_identity": {
+                    "properties": {
+                      "client_certificate_chain": {"type": "null"}
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "authority_profiles": {"$ref": "#/$defs/authorityProfiles"},
+        "public_capabilities": {"$ref": "#/$defs/publicCapabilities"}
+      },
+      "description": "The complete secret-free runtime preimage compared against the active effect, identifier-only DMD selection and reviewed XMS configuration. Runtime equality is exact; independently valid substitutions are forbidden."
+    },
+    "runtimeUse": {
+      "enum": [
+        "runtime_binding",
+        "endpoint_resolver",
+        "effect_profile_authorizer",
+        "sdp_policy",
+        "media_route_policy",
+        "video_only_3pcc_attestor",
+        "production_create_safety_attestor",
+        "profile_health_attestor"
+      ]
+    },
+    "secretAndPayloadPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentials",
+        "private_keys",
+        "tokens",
+        "raw_endpoint_values",
+        "raw_ip_addresses",
+        "sdp",
+        "media_payloads",
+        "network_identity_representation"
+      ],
+      "properties": {
+        "credentials": {"const": "forbidden"},
+        "private_keys": {"const": "forbidden"},
+        "tokens": {"const": "forbidden"},
+        "raw_endpoint_values": {"const": "forbidden"},
+        "raw_ip_addresses": {"const": "forbidden"},
+        "sdp": {"const": "forbidden"},
+        "media_payloads": {"const": "forbidden"},
+        "network_identity_representation": {"const": "structured-sha256-bindings-only"}
+      }
+    }
+  }
+}

@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-manifest-v1.json",
+  "title": "Dialogic customer authority manifest v1",
+  "description": "Secret-free and IP-free customer discovery authority. A valid manifest is not runtime, live-vendor, production, billing, or HA evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "format_version",
+    "active",
+    "activation_state",
+    "requirements",
+    "requested_capabilities",
+    "signature_policy",
+    "customer_package",
+    "authority",
+    "claim_boundaries"
+  ],
+  "properties": {
+    "schema": {"const": "sms.dialogic.customer-authority-manifest.v1"},
+    "format_version": {"const": 1},
+    "active": {"type": "boolean"},
+    "activation_state": {
+      "enum": [
+        "blocked_missing_customer_signed_package",
+        "customer_signed_profile_authorized"
+      ]
+    },
+    "requirements": {"$ref": "#/$defs/requirements"},
+    "requested_capabilities": {"$ref": "#/$defs/requestedCapabilities"},
+    "signature_policy": {"$ref": "#/$defs/signaturePolicy"},
+    "customer_package": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/customerPackage"}
+      ]
+    },
+    "authority": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/authority"}
+      ]
+    },
+    "claim_boundaries": {"$ref": "#/$defs/claimBoundaries"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"active": {"const": false}},
+        "required": ["active"]
+      },
+      "then": {
+        "properties": {
+          "activation_state": {"const": "blocked_missing_customer_signed_package"},
+          "customer_package": {"type": "null"},
+          "authority": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "activation_state": {"const": "customer_signed_profile_authorized"},
+          "customer_package": {"$ref": "#/$defs/customerPackage"},
+          "authority": {"$ref": "#/$defs/authority"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dmdIdentifier": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+){1,7}$"
+    },
+    "opaqueIdentifier": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "canonicalUUID": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dmd_discovery", "dmd_delivery", "sms_media"],
+      "properties": {
+        "dmd_discovery": {"const": "REQ-MEDIA-DMD-001"},
+        "dmd_delivery": {"const": "REQ-MEDIA-DMD-RTP-001"},
+        "sms_media": {"const": "REQ-MEDIA-SMS-001"}
+      }
+    },
+    "requestedCapabilities": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {"const": "dialogic_sms"},
+        {"const": "dmd_rtp_audio"},
+        {"const": "dmd_rtp_video"},
+        {"const": "dmd_rtp_audio_video"},
+        {"const": "xms_in_call_playback"}
+      ],
+      "items": false
+    },
+    "signaturePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_layout",
+        "detached_signature_algorithm",
+        "trust_source",
+        "network_access"
+      ],
+      "properties": {
+        "package_layout": {"const": "canonical-json-plus-detached-signature-v1"},
+        "detached_signature_algorithm": {"const": "openssl-dgst-sha256"},
+        "trust_source": {"const": "external-customer-public-key-or-certificate-required"},
+        "network_access": {"const": "forbidden"}
+      }
+    },
+    "customerPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_id",
+        "customer_signer_id",
+        "acceptance_owner_id",
+        "signing_key_id",
+        "trust_material_sha256",
+        "signed_at"
+      ],
+      "properties": {
+        "package_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "customer_signer_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "acceptance_owner_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "signing_key_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "trust_material_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "dialogic_sms",
+        "dmd",
+        "xms",
+        "capabilities",
+        "playback",
+        "authority_bindings",
+        "artifacts"
+      ],
+      "properties": {
+        "scope": {"$ref": "#/$defs/scope"},
+        "dialogic_sms": {"$ref": "#/$defs/dialogicSMS"},
+        "dmd": {"$ref": "#/$defs/dmd"},
+        "xms": {"$ref": "#/$defs/xms"},
+        "capabilities": {"$ref": "#/$defs/capabilities"},
+        "playback": {"$ref": "#/$defs/playback"},
+        "authority_bindings": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/authorityBinding"}
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 18,
+          "maxItems": 18,
+          "items": {"$ref": "#/$defs/artifact"}
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_id",
+        "deployment_id",
+        "primary_site_id",
+        "environment",
+        "profile_snapshot_id",
+        "decision_id",
+        "customer_profile_id",
+        "issued_at",
+        "not_before",
+        "expires_at"
+      ],
+      "properties": {
+        "authority_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "deployment_id": {"$ref": "#/$defs/canonicalUUID"},
+        "primary_site_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "environment": {"const": "production"},
+        "profile_snapshot_id": {"$ref": "#/$defs/canonicalUUID"},
+        "decision_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "customer_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "dialogicSMS": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "product_id",
+        "product_version",
+        "firmware_version",
+        "adapter_id",
+        "wire_contract_id",
+        "auth_profile_id",
+        "license_profile_id",
+        "cdr_profile_id",
+        "live_acceptance_id",
+        "profile_evidence_sha256",
+        "max_tps",
+        "max_inflight"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "dialogic_smpp",
+            "dialogic_sws",
+            "dialogic_dsi_bridge",
+            "dialogic_diameter_bridge"
+          ]
+        },
+        "product_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "product_version": {"$ref": "#/$defs/dmdIdentifier"},
+        "firmware_version": {"$ref": "#/$defs/dmdIdentifier"},
+        "adapter_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "wire_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "auth_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "license_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "cdr_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "live_acceptance_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "profile_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "max_tps": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "max_inflight": {"type": "integer", "minimum": 1, "maximum": 1000000}
+      }
+    },
+    "dmd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "vendor_id",
+        "product_id",
+        "product_version",
+        "firmware_version",
+        "adapter_id",
+        "wire_contract_id",
+        "auth_profile_id",
+        "license_profile_id",
+        "live_acceptance_id",
+        "trigger_contract_id",
+        "result_contract_id",
+        "media_scope"
+      ],
+      "properties": {
+        "mode": {"const": "reviewed_adapter"},
+        "vendor_id": {"const": "dialogic-xms"},
+        "product_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "product_version": {"$ref": "#/$defs/dmdIdentifier"},
+        "firmware_version": {"$ref": "#/$defs/dmdIdentifier"},
+        "adapter_id": {"const": "dialogic-xms-rest"},
+        "wire_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "auth_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "license_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "live_acceptance_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "trigger_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "result_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "media_scope": {"const": "audio_video"}
+      }
+    },
+    "xms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_provider_mode",
+        "provider_id",
+        "app_id",
+        "authentication_profile_id",
+        "authentication_mode",
+        "public_profile_id",
+        "public_profile_evidence_sha256",
+        "video_only_3pcc_profile_id",
+        "video_only_3pcc_evidence_sha256",
+        "production_create_safety_profile_id",
+        "production_create_safety_evidence_sha256",
+        "profile_health_profile_id",
+        "profile_health_evidence_sha256",
+        "control_route_sha256",
+        "network_policy_sha256"
+      ],
+      "properties": {
+        "media_provider_mode": {"const": "dialogic_xms_rest"},
+        "provider_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "app_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "authentication_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "authentication_mode": {
+          "enum": ["bearer", "basic", "mtls", "bearer_mtls", "basic_mtls"]
+        },
+        "public_profile_id": {"const": "dialogic_xms_2_public_call_resource"},
+        "public_profile_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "video_only_3pcc_profile_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "video_only_3pcc_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "production_create_safety_profile_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "production_create_safety_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "profile_health_profile_id": {"$ref": "#/$defs/opaqueIdentifier"},
+        "profile_health_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "control_route_sha256": {"$ref": "#/$defs/digest"},
+        "network_policy_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_kinds",
+        "signaling_modes",
+        "transports",
+        "security_profiles",
+        "audio_codecs",
+        "video_codecs",
+        "supports_rtcp",
+        "supports_srtcp",
+        "max_session_duration_seconds",
+        "max_concurrent_sessions",
+        "max_calls_per_second"
+      ],
+      "properties": {
+        "media_kinds": {
+          "const": ["audio", "video", "audio_video"]
+        },
+        "signaling_modes": {
+          "const": ["sip_1pcc", "sip_3pcc"]
+        },
+        "transports": {"const": ["rtp_rtcp"]},
+        "security_profiles": {"const": ["srtp_sdes"]},
+        "audio_codecs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["pcma", "pcmu", "g722", "opus"]},
+          "allOf": [
+            {"contains": {"const": "pcma"}},
+            {"contains": {"const": "pcmu"}}
+          ]
+        },
+        "video_codecs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["h264", "vp8", "vp9", "av1"]}
+        },
+        "supports_rtcp": {"const": true},
+        "supports_srtcp": {"const": true},
+        "max_session_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "max_concurrent_sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "max_calls_per_second": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "play_action_profile_id",
+        "play_action_xsd_sha256",
+        "result_contract_id",
+        "event_contract_id",
+        "protected_asset_profile_id",
+        "protected_object_gateway_evidence_sha256",
+        "audio_asset_profile_id",
+        "audio_asset_evidence_sha256",
+        "video_asset_profile_id",
+        "video_asset_evidence_sha256",
+        "reconciliation_profile_id",
+        "reconciliation_evidence_sha256"
+      ],
+      "properties": {
+        "mode": {"const": "profile_gated"},
+        "play_action_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "play_action_xsd_sha256": {"$ref": "#/$defs/digest"},
+        "result_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "event_contract_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "protected_asset_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "protected_object_gateway_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "audio_asset_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "audio_asset_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "video_asset_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "video_asset_evidence_sha256": {"$ref": "#/$defs/digest"},
+        "reconciliation_profile_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "reconciliation_evidence_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authorityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "authority_id", "evidence_sha256"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "endpoint_resolver",
+            "effect_profile_authorizer",
+            "sdp_policy",
+            "media_route_policy",
+            "video_only_3pcc_attestor",
+            "production_create_safety_attestor",
+            "profile_health_attestor"
+          ]
+        },
+        "authority_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "evidence_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "artifact_id", "sha256"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "dialogic_sms_product_profile",
+            "dialogic_sms_wire_contract",
+            "dialogic_sms_license_capacity",
+            "dialogic_sms_cdr",
+            "dmd_trigger_result_contract",
+            "xms_public_api_xsd",
+            "xms_license_capacity",
+            "xms_endpoint_resolution",
+            "xms_sdp_policy",
+            "xms_media_route_policy",
+            "xms_video_only_3pcc",
+            "xms_production_create_safety",
+            "xms_profile_health",
+            "xms_event_cdr",
+            "rtp_srtp_srtcp_codec",
+            "playback_action_xsd",
+            "playback_protected_asset",
+            "customer_acceptance_matrix"
+          ]
+        },
+        "artifact_id": {"$ref": "#/$defs/dmdIdentifier"},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "claimBoundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime_wired",
+        "production_ready",
+        "live_dialogic_verified",
+        "vendor_wire_verified",
+        "rtp_media_verified",
+        "playback_verified",
+        "final_cdr_or_billing_verified",
+        "license_capacity_verified",
+        "ha_failover_verified",
+        "customer_acceptance_complete"
+      ],
+      "properties": {
+        "runtime_wired": {"const": false},
+        "production_ready": {"const": false},
+        "live_dialogic_verified": {"const": false},
+        "vendor_wire_verified": {"const": false},
+        "rtp_media_verified": {"const": false},
+        "playback_verified": {"const": false},
+        "final_cdr_or_billing_verified": {"const": false},
+        "license_capacity_verified": {"const": false},
+        "ha_failover_verified": {"const": false},
+        "customer_acceptance_complete": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+contract: provider-adapter
+version: 1.1.0
+status: normative
+description: |
+  Language-neutral port implemented by MockProvider, TelnyxRest, TelnyxSmpp,
+  and GenericSmpp. Domain code must not branch on raw provider status or error
+  codes. Adapter implementations may not mutate message, billing, or compliance
+  state directly.
+operations:
+  Quote:
+    input: NormalizedMessageAndRoute
+    output: QuoteResult
+    side_effect: false
+    timeout_class: short
+  Submit:
+    input: DispatchAttempt
+    output: SubmitResult
+    side_effect: true
+    requirements:
+      - Persist attempt before invoking Submit.
+      - Require a current deployment_epoch fencing token.
+      - Reuse attempt_id as provider idempotency key when supported.
+      - Never blind-retry an unknown submit outcome.
+  Health:
+    input: HealthRequest
+    output: ProviderHealth
+    side_effect: false
+  Capabilities:
+    input: CapabilitiesRequest
+    output: ProviderCapabilities
+    side_effect: false
+  ParseDeliveryReport:
+    input: RawDeliveryReference
+    output: NormalizedDelivery
+    side_effect: false
+    requirements:
+      - Normalize decimal, hexadecimal, and provider-specific message identifiers.
+      - Preserve an encrypted or object-storage evidence reference without logging raw payloads.
+  ParseInbound:
+    input: RawInboundReference
+    output: NormalizedInbound
+    side_effect: false
+extension_ports:
+  OutcomeQuerier:
+    compatibility: optional
+    required_for:
+      - automated_unknown_submit_reconciliation
+    operations:
+      QueryOutcome:
+        input: QueryOutcomeRequest
+        output: QueryOutcomeResult
+        side_effect: false
+        timeout_class: short
+        requirements:
+          - Use provider read or query facilities only; never call or replay Submit.
+          - Bind deployment, tenant, message, attempt, provider, and request hash to one durably claimed attempt.
+          - Treat any identity mismatch as invalid input, never as authoritative not_found.
+          - Never resolve payloads, create a new attempt, apply a DLR, or mutate message, billing, or compliance state.
+          - A generic 404, absent DLR, timeout, unsupported lookup, or partial multipart evidence is not authoritative not_found.
+          - Only authoritative not_found can permit a new durable attempt outside the adapter.
+          - Preserve a PII-minimized evidence reference for every successful result.
+canonical_errors:
+  - PERMANENT_INVALID_DESTINATION
+  - PERMANENT_SENDER_REJECTED
+  - PERMANENT_CONTENT_REJECTED
+  - TEMPORARY_THROTTLED
+  - TEMPORARY_QUEUE_FULL
+  - TEMPORARY_SYSTEM_ERROR
+  - TEMPORARY_CONNECTION_LOST
+  - AUTHENTICATION_FAILED
+  - NO_ROUTE
+  - UNKNOWN_PROVIDER_ERROR
+types:
+  NormalizedMessageAndRoute:
+    required:
+      - deployment_id
+      - tenant_id
+      - message_id
+      - message_class
+      - destination_token
+      - encrypted_destination_ref
+      - encrypted_body_ref
+      - route
+      - policy_snapshot_id
+    notes:
+      - Plain destination and body are resolved only inside the adapter's protected submit boundary.
+      - The quote result must include suffix and encoding effects from the chosen route.
+  DispatchAttempt:
+    required:
+      - deployment_id
+      - deployment_epoch
+      - tenant_id
+      - message_id
+      - attempt_id
+      - route_id
+      - provider_id
+      - duplicate_policy
+      - request_hash
+      - normalized_message
+    fields:
+      deployment_epoch:
+        type: integer
+        minimum: 1
+        maximum: 9223372036854775807
+    invariants:
+      - deployment_epoch must equal the current authoritative epoch.
+      - deployment_epoch is persisted before dispatch and is never replaced with the latest value by a worker.
+      - the independent authority is queried again at the last boundary before external I/O.
+      - request_hash is stable for the lifetime of the attempt.
+      - route, provider, and tenant references must belong to this deployment.
+  QuoteResult:
+    required:
+      - quote_id
+      - route_id
+      - provider_id
+      - encoding
+      - segments
+      - amount
+      - currency
+      - capability_snapshot
+      - expires_at
+    money: decimal-string-with-up-to-6-fraction-digits
+  SubmitResult:
+    required:
+      - outcome
+      - accepted_at
+    outcome:
+      enum:
+        - accepted
+        - rejected
+        - retryable_failure
+        - unknown
+    conditional_fields:
+      accepted:
+        required: [provider_message_id_raw, provider_message_id_normalized]
+      rejected:
+        required: [canonical_error]
+      retryable_failure:
+        required: [canonical_error, retry_after]
+      unknown:
+        required: [reconciliation_after]
+        forbidden: [automatic_retry_authorization]
+  QueryOutcomeRequest:
+    required:
+      - deployment_id
+      - tenant_id
+      - message_id
+      - attempt_id
+      - provider_id
+      - request_hash
+    invariants:
+      - All identity fields come from one durably claimed submit attempt.
+      - The request carries no submit payload, plaintext destination, body reference, or credential.
+  QueryOutcomeResult:
+    required:
+      - status
+      - authoritative
+      - observed_at
+      - evidence_ref
+    status:
+      enum: [accepted, not_found, delivery_observed, inconclusive, manual]
+    fields:
+      retry_after:
+        minimum_seconds: 1
+        maximum_seconds: 900
+    conditional_fields:
+      accepted:
+        authoritative: true
+        required: [provider_message_id_raw, provider_message_id_normalized]
+        forbidden: [delivery_status, provider_occurred_at, retry_after, automatic_retry_authorization]
+      not_found:
+        authoritative: true
+        required: [retry_after]
+        forbidden: [provider_message_id_raw, provider_message_id_normalized, delivery_status, provider_occurred_at, automatic_retry_authorization]
+      delivery_observed:
+        authoritative: true
+        required: [provider_message_id_raw, provider_message_id_normalized, delivery_status, provider_occurred_at]
+        delivery_status:
+          enum: [delivered, undelivered, expired, rejected]
+        forbidden: [retry_after, automatic_retry_authorization]
+      inconclusive:
+        authoritative: false
+        required: [retry_after]
+        forbidden: [provider_message_id_raw, provider_message_id_normalized, delivery_status, provider_occurred_at, automatic_retry_authorization]
+      manual:
+        authoritative: false
+        forbidden: [provider_message_id_raw, provider_message_id_normalized, delivery_status, provider_occurred_at, retry_after, automatic_retry_authorization]
+  ProviderHealth:
+    required: [status, observed_at, latency_ms, available_tps, circuit_state]
+    status:
+      enum: [healthy, degraded, unhealthy, unknown]
+    circuit_state:
+      enum: [closed, half_open, open]
+  ProviderCapabilities:
+    required:
+      - supports_alpha_sender
+      - supports_concat
+      - concat_mode
+      - supports_ucs2
+      - supports_tr_nli
+      - supports_dlr
+      - supports_mo
+      - suffix_reserved_chars
+      - max_tps
+      - max_validity_seconds
+      - supported_countries
+      - supported_message_classes
+    concat_mode:
+      enum: [udh, sar_tlv, provider_managed]
+  NormalizedDelivery:
+    required:
+      - provider_id
+      - provider_message_id_raw
+      - provider_message_id_normalized
+      - status
+      - provider_occurred_at
+      - received_at
+    status:
+      enum: [delivered, undelivered, expired, rejected, unknown]
+  NormalizedInbound:
+    required:
+      - provider_id
+      - inbound_id
+      - short_code
+      - source_token
+      - encrypted_source_ref
+      - encrypted_body_ref
+      - received_at
+mock_scenarios:
+  - immediate_delivered
+  - delayed_dlr
+  - undelivered
+  - expired
+  - rejected
+  - no_dlr
+  - decimal_submit_hex_dlr_id
+  - throttled
+  - queue_full
+  - bind_drop_before_submit_response
+  - duplicate_dlr
+  - late_dlr
+  - inbound_ret
+  - route_specific_suffix_encoding_concat
+security:
+  credentials: vault-reference-only
+  logs_forbid:
+    - credentials
+    - message_body
+    - complete_msisdn
+    - raw_dlr_payload
+  production_mock_provider: forbidden
+  deployment_epoch_authority: fresh-mutually-authenticated-https-response
+  outbound_network: provider-gateway-allowlist-only

@@ -1,0 +1,7 @@
+{
+  "annotations":{"list":[]},"editable":false,"graphTooltip":1,"id":null,"links":[],"liveNow":false,
+  "panels":[
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(rate(sms_integration_requests_total{integration=~\"iys|kep\"}[5m])) by (integration,result)","legendFormat":"{{integration}} {{result}}","range":true,"refId":"A"}],"title":"IYS and KEP request outcomes","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(rate(sms_integration_requests_total{integration=~\"iys|kep\",result=\"failure\"}[10m])) by (integration,site_id)","legendFormat":"{{site_id}} {{integration}}","range":true,"refId":"A"}],"title":"IYS and KEP failure rate","type":"timeseries"}
+  ],"refresh":"30s","schemaVersion":39,"tags":["sms-platform","compliance"],"templating":{"list":[]},"time":{"from":"now-12h","to":"now"},"timezone":"browser","title":"05 Compliance, IYS, RET and Evidence","uid":"sms-compliance-evidence","version":1
+}

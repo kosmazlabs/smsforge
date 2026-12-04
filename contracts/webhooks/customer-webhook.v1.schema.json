@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/webhooks/customer-webhook.v1.schema.json",
+  "title": "Customer webhook envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "api_version", "tenant_id", "resource_id", "occurred_at", "data"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": {
+      "enum": [
+        "message.accepted",
+        "message.delivered",
+        "message.failed",
+        "campaign.started",
+        "campaign.completed",
+        "inbound.received",
+        "consent.changed",
+        "balance.low",
+        "tenant.suspended"
+      ]
+    },
+    "api_version": { "const": "2026-08-23" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "resource_id": { "type": "string", "format": "uuid" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "data": {
+      "type": "object",
+      "description": "Event-specific, tenant-owned data. Secrets, OTP codes, message body, and complete MSISDN are forbidden.",
+      "additionalProperties": true
+    }
+  }
+}

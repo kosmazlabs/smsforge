@@ -1,0 +1,131 @@
+# Ephemeral CI/test override. Paths are resolved relative to the first vendored
+# Supabase compose file by bin/compose.sh.
+
+name: sms-platform-test-${COMPOSE_TEST_RUN_ID:-default}
+
+services:
+  api-gw:
+    ports: !override
+      - 127.0.0.1::8000
+
+  supavisor:
+    ports: !override
+      - 127.0.0.1::5432
+      - 127.0.0.1::6543
+
+  local-gateway:
+    ports: !override
+      - 127.0.0.1::8080
+
+  db:
+    image: sms-platform-local/postgres-test:17.6.1.136
+    pull_policy: build
+    restart: "no"
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.postgres-test
+    entrypoint: ["/usr/local/bin/sms-test-postgres-entrypoint.sh"]
+    volumes: !override
+      - ./volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+      - ./volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ./volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+      - ./volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+      - ./volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data:rw,nosuid,size=1g
+      - /etc/postgresql-custom:rw,nosuid,nodev,noexec,uid=100,gid=101,mode=0755,size=16m
+
+  object-store:
+    volumes: !override []
+    tmpfs:
+      - /data:rw,nosuid,size=256m
+
+  redis:
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    volumes: !override []
+    tmpfs: !override
+      - /data:rw,noexec,nosuid,nodev,uid=999,gid=1000,mode=0700,size=128m
+
+  redpanda:
+    volumes: !override []
+    tmpfs:
+      - /var/lib/redpanda/data:rw,nosuid,nodev,uid=101,gid=101,mode=0700,size=512m
+
+  clickhouse:
+    volumes: !override
+      - ../config/clickhouse-users.xml:/etc/clickhouse-server/config.d/local-limits.xml:ro
+      - ../config/clickhouse-init.sql:/docker-entrypoint-initdb.d/001-reporting.sql:ro
+    tmpfs:
+      - /var/lib/clickhouse:rw,nosuid,size=512m
+
+  mailpit:
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+      MP_MAX_MESSAGES: "100"
+    volumes: !override []
+    tmpfs:
+      - /tmp:rw,nosuid,size=64m
+
+  clamav:
+    # Keep the pinned image's bundled CVD copy-up. An empty tmpfs here masks
+    # those files and makes the deterministic fixture depend on freshclam.
+    volumes: !override
+      - clamav-data:/var/lib/clamav
+
+  # Explicitly targeted local fixture only. Its non-default profile keeps the
+  # one-shot test binary out of ordinary `test` profile startup.
+  import-security-smoke:
+    image: sms-platform-local/import-security-smoke:${COMPOSE_TEST_RUN_ID:-default}
+    profiles: [import-security-smoke]
+    pull_policy: build
+    restart: "no"
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.import-security-smoke
+      args:
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        IMPORT_SECURITY_SMOKE_RUN: ${COMPOSE_TEST_RUN_ID:-default}
+    depends_on:
+      seed-runner:
+        condition: service_completed_successfully
+      object-store-init:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_healthy
+    environment:
+      APP_ENV: ci
+      REAL_SEND_ENABLED: "false"
+      IMPORT_SECURITY_SMOKE_SCOPE: isolated_local_fixture
+      IMPORT_SECURITY_CONTROL_DATABASE_URL: postgres://sms_local_control_api:${RUNTIME_CONTROL_API_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+      IMPORT_SECURITY_COMPLIANCE_DATABASE_URL: postgres://sms_local_compliance:${RUNTIME_COMPLIANCE_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+      IMPORT_SECURITY_S3_ENDPOINT: http://object-store:9000
+      IMPORT_SECURITY_S3_REGION: local
+      IMPORT_SECURITY_S3_ACCESS_KEY_ID: ${OBJECT_STORE_ACCESS_KEY}
+      IMPORT_SECURITY_S3_SECRET_ACCESS_KEY: ${OBJECT_STORE_SECRET_KEY}
+      IMPORT_SECURITY_CLAMAV_ADDRESS: clamav:3310
+      IMPORT_SECURITY_LOCAL_PII_SECRET: ${API_SECRET}
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks: [default]
+    labels:
+      sms.platform.manifest_scope: isolated_local_test_only
+      sms.platform.real_send: forbidden
+      sms.platform.capability: minio_clamav_postgres_import_security_smoke
+
+  provider-gateway:
+    ports: !override []

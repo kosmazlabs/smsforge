@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/envelope.schema.json",
+  "title": "Platform event envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "deployment_id",
+    "tenant_id",
+    "aggregate_id",
+    "correlation_id",
+    "causation_id",
+    "occurred_at",
+    "traceparent",
+    "payload"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "schema_version": { "const": 1 },
+    "deployment_id": { "type": "string", "format": "uuid" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "aggregate_id": { "type": "string", "format": "uuid" },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "causation_id": {
+      "oneOf": [
+        { "type": "string", "format": "uuid" },
+        { "type": "null" }
+      ]
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "traceparent": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "payload": { "type": "object" }
+  }
+}

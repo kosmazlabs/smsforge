@@ -1,0 +1,142 @@
+{
+  "format_version": 1,
+  "protected_literals": [
+    {
+      "category": "company",
+      "value": "Synthetic SMS Platform A.S."
+    },
+    {
+      "category": "company",
+      "value": "Synthetic SMS Local"
+    },
+    {
+      "category": "domain",
+      "value": "ornek.com"
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS"
+    }
+  ],
+  "allowed_occurrences": [
+    {
+      "category": "company",
+      "value": "Synthetic SMS Platform A.S.",
+      "path": "supabase/seeds/100_development.sql",
+      "occurrences": 1,
+      "reason": "Deterministic LOCAL/CI deployment fixture; never used as production branding."
+    },
+    {
+      "category": "company",
+      "value": "Synthetic SMS Local",
+      "path": "supabase/seeds/100_development.sql",
+      "occurrences": 1,
+      "reason": "Deterministic LOCAL/CI trade-name fixture; never used as production branding."
+    },
+    {
+      "category": "domain",
+      "value": "ornek.com",
+      "path": "apps/web/src/features/onboarding/SenderApprovalsPage.tsx",
+      "occurrences": 1,
+      "reason": "Turkish empty-form placeholder only; submitted domain always comes from user input."
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS",
+      "path": "internal/messaging/postgres/protected_payload_test.go",
+      "occurrences": 2,
+      "reason": "Synthetic protected-payload repository fixture with no production sender identity."
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS",
+      "path": "internal/providergateway/routing_material_test.go",
+      "occurrences": 5,
+      "reason": "Synthetic provider payload test fixture shared by REST and SMPP assertions."
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS",
+      "path": "supabase/seeds/300_local_compliance_campaign.sql",
+      "occurrences": 2,
+      "reason": "Deterministic LOCAL/CI sender-header seed; production seed execution is forbidden."
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS",
+      "path": "supabase/tests/042_local_seed_integrity.sql",
+      "occurrences": 1,
+      "reason": "Expected synthetic seed projection in the local-only integrity assertion."
+    },
+    {
+      "category": "sender_header",
+      "value": "LOCALSMS",
+      "path": "supabase/tests/049_routing_provider_payload_writer_attacks.sql",
+      "occurrences": 1,
+      "reason": "Synthetic routing attack fixture used to assert protected source material."
+    },
+    {
+      "category": "tenant",
+      "value": "40000000-0000-4000-8000-00000000000a",
+      "path": "internal/loadacceptance/profile.go",
+      "occurrences": 1,
+      "reason": "Phase 8 local load profile points only to the deterministic synthetic tenant seed."
+    },
+    {
+      "category": "company",
+      "value": "80000000-0000-4000-8000-000000000001",
+      "path": "internal/loadacceptance/profile.go",
+      "occurrences": 1,
+      "reason": "Phase 8 local load profile points only to the deterministic synthetic brand seed."
+    },
+    {
+      "category": "sender_header",
+      "value": "81000000-0000-4000-8000-000000000001",
+      "path": "internal/loadacceptance/profile.go",
+      "occurrences": 1,
+      "reason": "Phase 8 local load profile points only to the deterministic approved header seed."
+    },
+    {
+      "category": "tenant",
+      "value": "40000000-0000-4000-8000-00000000000a",
+      "path": "internal/messaging/localfixture/policy.go",
+      "occurrences": 1,
+      "reason": "Local-only REST and SMPP fixture binds to the deterministic synthetic tenant seed."
+    },
+    {
+      "category": "company",
+      "value": "80000000-0000-4000-8000-000000000001",
+      "path": "internal/messaging/localfixture/policy.go",
+      "occurrences": 1,
+      "reason": "Local-only REST and SMPP fixture binds to the deterministic synthetic brand seed."
+    },
+    {
+      "category": "sender_header",
+      "value": "81000000-0000-4000-8000-000000000001",
+      "path": "internal/messaging/localfixture/policy.go",
+      "occurrences": 1,
+      "reason": "Local-only REST and SMPP fixture binds to the deterministic approved header seed."
+    },
+    {
+      "category": "sender_header",
+      "value": "81000000-0000-4000-8000-000000000002",
+      "path": "internal/messaging/localfixture/policy.go",
+      "occurrences": 1,
+      "reason": "Local-only REST and SMPP negative fixture binds to the deterministic rejected header."
+    },
+    {
+      "category": "tenant",
+      "value": "40000000-0000-4000-8000-00000000000b",
+      "path": "internal/messaging/localfixture/policy.go",
+      "occurrences": 1,
+      "reason": "Local-only negative fixture uses the deterministic insufficient-balance tenant seed."
+    },
+    {
+      "category": "tenant",
+      "value": "a0000000-0000-4000-8000-000000000003",
+      "path": "internal/messaging/worker/dispatch_event.go",
+      "occurrences": 1,
+      "reason": "Parser validation probe uses a synthetic identity that is never dispatched or persisted."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.delivery_component_updated.v1.schema.json",
+  "title": "media.delivery_component_updated v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "media.delivery_component_updated" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "delivery_intent_id",
+            "component_id",
+            "component_kind",
+            "from_state",
+            "to_state",
+            "component_outcome",
+            "state_version",
+            "safe_reason_code",
+            "cdr_state",
+            "origin_site_id",
+            "origin_epoch",
+            "updated_at"
+          ],
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "properties": {
+                    "to_state": { "enum": ["pending", "accepted", "active"] },
+                    "component_outcome": { "const": "pending" },
+                    "safe_reason_code": { "type": "null" }
+                  }
+                },
+                {
+                  "properties": {
+                    "to_state": { "const": "completed" },
+                    "component_outcome": { "const": "succeeded" },
+                    "safe_reason_code": { "type": "null" }
+                  }
+                },
+                {
+                  "properties": {
+                    "to_state": { "enum": ["failed", "rejected"] },
+                    "component_outcome": { "const": "failed" },
+                    "safe_reason_code": { "type": "string" }
+                  }
+                },
+                {
+                  "properties": {
+                    "to_state": { "const": "unknown" },
+                    "component_outcome": { "const": "unknown" },
+                    "safe_reason_code": { "type": "string" }
+                  }
+                },
+                {
+                  "properties": {
+                    "to_state": { "const": "cancelled" },
+                    "component_outcome": { "const": "cancelled" },
+                    "safe_reason_code": { "type": "string" }
+                  }
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "delivery_intent_id": { "type": "string", "format": "uuid" },
+            "component_id": { "type": "string", "format": "uuid" },
+            "component_kind": {
+              "type": "string",
+              "enum": ["sms", "media_session", "playback_action"]
+            },
+            "from_state": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "enum": ["pending", "accepted", "active", "completed", "failed", "unknown", "rejected", "cancelled"]
+                },
+                { "type": "null" }
+              ]
+            },
+            "to_state": {
+              "type": "string",
+              "enum": ["pending", "accepted", "active", "completed", "failed", "unknown", "rejected", "cancelled"]
+            },
+            "component_outcome": {
+              "type": "string",
+              "enum": ["pending", "succeeded", "failed", "unknown", "cancelled"]
+            },
+            "state_version": { "type": "integer", "minimum": 1 },
+            "safe_reason_code": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "provider_rejected",
+                    "provider_unavailable",
+                    "provider_unknown",
+                    "sms_rejected",
+                    "sms_outcome_unknown",
+                    "dlr_failed",
+                    "dlr_expired",
+                    "delivery_failed",
+                    "delivery_expired",
+                    "answer_timeout",
+                    "media_failed",
+                    "playback_failed",
+                    "media_outcome_unknown",
+                    "in_flight_unknown",
+                    "ownership_lost",
+                    "sms_gate_closed",
+                    "media_gate_closed",
+                    "cancelled_by_policy",
+                    "authentication_rejected",
+                    "policy_rejected",
+                    "state_conflict"
+                  ]
+                },
+                { "type": "null" }
+              ]
+            },
+            "cdr_state": {
+              "type": "string",
+              "enum": ["not_expected", "pending"]
+            },
+            "origin_site_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{2,62}$"
+            },
+            "origin_epoch": { "type": "integer", "minimum": 1 },
+            "updated_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

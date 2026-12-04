@@ -1,0 +1,421 @@
+# SMSForge Lightweight Local Quickstart Stack
+#
+# Launch in one command:
+#   ./scripts/quickstart.sh up
+#
+# Entrypoints:
+#   Web Console & API : http://localhost:${HTTP_PORT:-8080}
+#   SMPP v3.4 Server  : localhost:${SMPP_PORT:-2775}
+#
+# For the full Enterprise stack (ClickHouse, MinIO, ClamAV, Grafana/OTel),
+# see deploy/compose/ and deploy/helm/.
+# NEVER use quickstart plaintext local fixtures in production.
+
+name: smsforge
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-local}
+  DEPLOYMENT_ID: ${DEPLOYMENT_ID:-30000000-0000-4000-8000-000000000001}
+  SITE_ID: 30000000-0000-4000-8000-000000000002
+  SITE_ROLE: primary
+  JURISDICTION_PROFILE: ${JURISDICTION_PROFILE:-INTL}
+  PUBLIC_BASE_URL: http://localhost:${HTTP_PORT:-8080}
+  API_BASE_URL: http://localhost:${HTTP_PORT:-8080}
+  CORS_ALLOWED_ORIGINS: http://localhost:${HTTP_PORT:-8080}
+  DEPLOYMENT_EPOCH_SOURCE: local-static
+  REAL_SEND_ENABLED: "false"
+  PROVIDER_MODE: mock
+  IYS_MODE: fake
+  KEP_MODE: fake
+  ESIGN_MODE: fake
+  PAYMENT_MODE: fake
+  INVOICE_MODE: fake
+  REGISTRY_MODE: fake
+  JWKS_URL: http://auth:9999/.well-known/jwks.json
+  SUPABASE_INTERNAL_URL: http://auth:9999
+  SUPABASE_PUBLIC_URL: http://localhost:${HTTP_PORT:-8080}
+  SUPABASE_ANON_KEY: local-publishable-smsforge-quickstart
+  BACKUP_ENDPOINT: ""
+  API_SECRET: ${API_SECRET:?Run ./scripts/quickstart.sh up to generate .env}
+  S3_ENDPOINT: http://object-store.invalid:9000
+  S3_REGION: local
+  S3_BUCKETS: tenant-documents,imports-quarantine,exports,kep-evidence,audit-evidence,branding,media-assets
+  S3_ACCESS_KEY_ID: ${OBJECT_STORE_ACCESS_KEY:-quickstart-local-object-access}
+  S3_SECRET_ACCESS_KEY: ${OBJECT_STORE_SECRET_KEY:-quickstart-local-object-secret}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Run ./scripts/quickstart.sh up to generate .env}@redis:6379/0
+  REDPANDA_BROKERS: redpanda:9092
+  REDPANDA_PLAINTEXT_FIXTURE: "true"
+  SHUTDOWN_TIMEOUT: 15s
+
+x-go-base: &go-base
+  restart: unless-stopped
+  read_only: true
+  init: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    quickstart-init:
+      condition: service_completed_successfully
+    redpanda-topic-init:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    shm_size: 256m
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./scripts/quickstart.sh up to generate .env}
+      POSTGRES_DB: postgres
+    volumes:
+      - smsforge_pgdata:/var/lib/postgresql/data
+      - ./deploy/quickstart/99-roles.sql:/docker-entrypoint-initdb.d/migrations/99-smsforge-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supabase_admin -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    image: supabase/gotrue:v2.189.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:${HTTP_PORT:-8080}/auth/v1
+      GOTRUE_SITE_URL: http://localhost:${HTTP_PORT:-8080}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres?sslmode=disable
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?Run ./scripts/quickstart.sh up to generate .env}
+      GOTRUE_JWT_KEYS: ${GOTRUE_JWT_KEYS:?Run ./scripts/quickstart.sh up to generate .env}
+      GOTRUE_JWT_EXP: 900
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_ISSUER: http://localhost:${HTTP_PORT:-8080}/auth/v1
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 12
+      GOTRUE_LOG_LEVEL: warn
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9999/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.10.0-alpine3.23
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - smsforge_redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.1.17
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=512M
+      - --overprovisioned
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+      - --pandaproxy-addr=internal://0.0.0.0:8082
+      - --advertise-pandaproxy-addr=internal://redpanda:8082
+    volumes:
+      - smsforge_redpanda:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redpanda-topic-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.1.17
+    restart: "no"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        broker='redpanda:9092'
+        rpk cluster config set --no-confirm -X brokers="$$broker" -X admin.hosts=redpanda:9644 auto_create_topics_enabled false
+        for topic in \
+          messages.accepted.v1 messages.cleared.v1 messages.quoted.v1 messages.funded.v1 \
+          messages.dispatch.v1 messages.priority.otp.v1 deliveries.received.v1 inbound.received.v1 \
+          provider.ingest.quarantined.v1 consents.changed.v1 audit.events.v1 webhooks.pending.v1 \
+          campaigns.run.requested.v1 exports.completed.v1 audit.evidence.archived.v1 \
+          messages.accepted.dlq.v1 messages.cleared.dlq.v1 messages.quoted.dlq.v1 messages.funded.dlq.v1 \
+          messages.dispatch.dlq.v1 messages.priority.otp.dlq.v1 deliveries.received.dlq.v1 \
+          inbound.received.dlq.v1 provider.ingest.quarantined.dlq.v1 consents.changed.dlq.v1 \
+          audit.events.dlq.v1 webhooks.pending.dlq.v1 campaigns.run.requested.dlq.v1 \
+          exports.completed.dlq.v1 audit.evidence.archived.dlq.v1; do
+          rpk topic create --if-not-exists -X brokers="$$broker" -p 2 -r 1 -c compression.type=producer "$$topic"
+        done
+
+  quickstart-init:
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DEMO_SEED: ${DEMO_SEED:-true}
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: postgres
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RUNTIME_CONTROL_API_PASSWORD: ${RUNTIME_CONTROL_API_PASSWORD}
+      RUNTIME_INGEST_PASSWORD: ${RUNTIME_INGEST_PASSWORD}
+      RUNTIME_COMPLIANCE_PASSWORD: ${RUNTIME_COMPLIANCE_PASSWORD}
+      RUNTIME_BILLING_PASSWORD: ${RUNTIME_BILLING_PASSWORD}
+      RUNTIME_ROUTING_PASSWORD: ${RUNTIME_ROUTING_PASSWORD}
+      RUNTIME_SCHEDULER_PASSWORD: ${RUNTIME_SCHEDULER_PASSWORD}
+      RUNTIME_DLR_PASSWORD: ${RUNTIME_DLR_PASSWORD}
+      RUNTIME_ARCHIVE_PASSWORD: ${RUNTIME_ARCHIVE_PASSWORD}
+      RUNTIME_AUDIT_WRITER_PASSWORD: ${RUNTIME_AUDIT_WRITER_PASSWORD}
+      RUNTIME_MEDIA_GATEWAY_PASSWORD: ${RUNTIME_MEDIA_GATEWAY_PASSWORD}
+      RUNTIME_MEDIA_OBJECT_GATEWAY_PASSWORD: ${RUNTIME_MEDIA_OBJECT_GATEWAY_PASSWORD}
+      RUNTIME_STANDBY_READINESS_PASSWORD: ${RUNTIME_STANDBY_READINESS_PASSWORD}
+    volumes:
+      - .:/workspace:ro
+    entrypoint: ["/bin/sh", "/workspace/deploy/quickstart/init-db.sh"]
+
+  control-api:
+    <<: *go-base
+    image: smsforge/control-api:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: control-api
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8081
+      DATABASE_URL: postgres://sms_local_control_api:${RUNTIME_CONTROL_API_PASSWORD}@db:5432/postgres?sslmode=disable
+      CAMPAIGN_TEST_SEND_DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/postgres?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8081/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  message-api:
+    <<: *go-base
+    image: smsforge/message-api:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: message-api
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8082
+      DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/postgres?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8082/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  outbox-worker: &pipeline-worker
+    <<: *go-base
+    image: smsforge/pipeline-worker:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: outbox
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/postgres?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  compliance-worker:
+    <<: *pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: compliance
+      COMPLIANCE_STORAGE_SCAN_ENABLED: "false"
+      DATABASE_URL: postgres://sms_local_compliance:${RUNTIME_COMPLIANCE_PASSWORD}@db:5432/postgres?sslmode=disable
+
+  quote-worker:
+    <<: *pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: quote
+      PIPELINE_PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/postgres?sslmode=disable
+
+  billing-worker:
+    <<: *pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: billing
+      DATABASE_URL: postgres://sms_local_billing:${RUNTIME_BILLING_PASSWORD}@db:5432/postgres?sslmode=disable
+
+  routing-worker:
+    <<: *pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: routing
+      PIPELINE_LOCAL_DEPLOYMENT_EPOCH: "1"
+      PIPELINE_PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/postgres?sslmode=disable
+
+  campaign-scheduler:
+    <<: *pipeline-worker
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8083
+      WORKER_MODE: scheduler
+      PIPELINE_LOCAL_DEPLOYMENT_EPOCH: "1"
+      DATABASE_URL: postgres://sms_local_scheduler:${RUNTIME_SCHEDULER_PASSWORD}@db:5432/postgres?sslmode=disable
+
+  provider-gateway:
+    <<: *go-base
+    image: smsforge/provider-gateway:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: provider-gateway
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8084
+      PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      PROVIDER_MAINTENANCE_TENANT_ID: 40000000-0000-4000-8000-00000000000a
+      PROVIDER_MOCK_SCENARIO: ${PROVIDER_MOCK_SCENARIO:-immediate_delivered}
+      PROVIDER_MOCK_DEPLOYMENT_EPOCH: "1"
+      PROVIDER_CALLBACK_FIXTURE_KEY: ${PROVIDER_CALLBACK_FIXTURE_KEY}
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/postgres?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8084/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  smpp-server:
+    <<: *go-base
+    image: smsforge/smpp-server:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: smpp-server
+    environment:
+      <<: *app-env
+      HTTP_ADDR: :8085
+      SMPP_ADDR: :2775
+      SMPP_ALLOW_PLAINTEXT: "true"
+      DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/postgres?sslmode=disable
+    ports:
+      - "127.0.0.1:${SMPP_PORT:-2775}:2775"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8085/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  web:
+    image: smsforge/web:dev
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.web
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m
+      - /tmp:rw,noexec,nosuid,size=16m
+    volumes:
+      - ./deploy/quickstart/runtime-config.json:/usr/share/nginx/html/runtime-config.json:ro
+
+  gateway:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on:
+      auth:
+        condition: service_healthy
+      control-api:
+        condition: service_healthy
+      message-api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./deploy/quickstart/Caddyfile:/etc/caddy/Caddyfile:ro
+
+  smsforge-cli:
+    profiles: ["cli"]
+    image: smsforge/smsforge-cli:dev
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: smsforge-cli
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      quickstart-init:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+    environment:
+      GOTRUE_URL: http://auth:9999
+      GOTRUE_ADMIN_TOKEN: ${GOTRUE_ADMIN_TOKEN:?Run ./scripts/quickstart.sh up to generate .env}
+      DATABASE_URL: postgres://supabase_admin:${POSTGRES_PASSWORD:?Run ./scripts/quickstart.sh up to generate .env}@db:5432/postgres?sslmode=disable
+      DEPLOYMENT_ID: ${DEPLOYMENT_ID:-30000000-0000-4000-8000-000000000001}
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DOCKER_SUBNET:-10.214.0.0/24}
+
+volumes:
+  smsforge_pgdata:
+  smsforge_redis:
+  smsforge_redpanda:

@@ -1,0 +1,51 @@
+# Offline override: never contact a registry and never build. bin/compose.sh
+# also injects --no-build for `offline up`. A missing cached image is a hard
+# failure and must be repaired by importing the signed offline OCI bundle.
+
+services:
+  studio: {pull_policy: never}
+  api-gw: {pull_policy: never}
+  auth: {pull_policy: never}
+  rest: {pull_policy: never}
+  realtime: {pull_policy: never}
+  storage: {pull_policy: never}
+  imgproxy: {pull_policy: never}
+  meta: {pull_policy: never}
+  functions: {pull_policy: never}
+  db: {pull_policy: never}
+  supavisor: {pull_policy: never}
+  migration-runner: {pull_policy: never}
+  runtime-role-runner: {pull_policy: never}
+  local-auth-user-runner: {pull_policy: never}
+  seed-runner: {pull_policy: never}
+  object-store: {pull_policy: never}
+  object-store-init: {pull_policy: never}
+  redis: {pull_policy: never}
+  redpanda: {pull_policy: never}
+  redpanda-topic-init: {pull_policy: never}
+  clickhouse: {pull_policy: never}
+  clickhouse-schema-init: {pull_policy: never}
+  mailpit: {pull_policy: never}
+  clamav: {pull_policy: never}
+  control-api: {pull_policy: never}
+  message-api: {pull_policy: never}
+  pipeline-worker: {pull_policy: never}
+  archive-worker: {pull_policy: never}
+  billing-worker: {pull_policy: never}
+  campaign-scheduler: {pull_policy: never}
+  quote-worker: {pull_policy: never}
+  report-worker: {pull_policy: never}
+  routing-worker: {pull_policy: never}
+  storage-scan-worker: {pull_policy: never}
+  provider-gateway: {pull_policy: never}
+  smpp-server: {pull_policy: never}
+  integration-gateway: {pull_policy: never}
+  media-gateway: {pull_policy: never}
+  web: {pull_policy: never}
+  local-gateway: {pull_policy: never}
+  otel-collector: {pull_policy: never}
+  alertmanager: {pull_policy: never}
+  prometheus: {pull_policy: never}
+  loki: {pull_policy: never}
+  tempo: {pull_policy: never}
+  grafana: {pull_policy: never}

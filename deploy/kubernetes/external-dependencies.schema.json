@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 8 external dependency readiness evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deployment_id", "site_id", "observed_at", "dependencies"],
+  "properties": {
+    "deployment_id": {"type": "string", "format": "uuid"},
+    "site_id": {"type": "string", "minLength": 3, "maxLength": 63},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["database", "redis", "redpanda", "clickhouse", "s3", "otel", "epoch_authority", "allowed_gateway"],
+      "properties": {
+        "database": {"$ref": "#/$defs/dependency"},
+        "redis": {"$ref": "#/$defs/dependency"},
+        "redpanda": {"$ref": "#/$defs/dependency"},
+        "clickhouse": {"$ref": "#/$defs/dependency"},
+        "s3": {"$ref": "#/$defs/dependency"},
+        "otel": {"$ref": "#/$defs/dependency"},
+        "epoch_authority": {"$ref": "#/$defs/dependency"},
+        "allowed_gateway": {"$ref": "#/$defs/dependency"}
+      }
+    }
+  },
+  "$defs": {
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["release", "artifact_digest", "configuration_checksum", "ready", "evidence_ref"],
+      "properties": {
+        "release": {"type": "string", "minLength": 1},
+        "artifact_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "configuration_checksum": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "ready": {"type": "boolean"},
+        "evidence_ref": {"type": "string", "minLength": 1, "maxLength": 500}
+      }
+    }
+  }
+}

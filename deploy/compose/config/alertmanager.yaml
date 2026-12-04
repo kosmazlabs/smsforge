@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: local-observability-only
+  group_by: [alertname, severity, owner, site_id, provider_id, tenant_token]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: local-observability-only
+
+inhibit_rules:
+  - source_matchers: ['severity="P0"']
+    target_matchers: ['severity=~"P1|P2|P3"']
+    equal: [owner, site_id]

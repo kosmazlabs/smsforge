@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/consent.changed.v1.schema.json",
+  "title": "consent.changed v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "consent.changed" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["brand_id", "msisdn_token", "channel", "status", "source", "effective_at"],
+          "properties": {
+            "brand_id": { "type": "string", "format": "uuid" },
+            "msisdn_token": { "type": "string", "minLength": 16, "maxLength": 256 },
+            "channel": { "const": "MESAJ" },
+            "status": { "enum": ["ONAY", "RET"] },
+            "source": { "enum": ["iys", "inbound", "tenant_api", "platform_compliance"] },
+            "effective_at": { "type": "string", "format": "date-time" },
+            "policy_version": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  ]
+}

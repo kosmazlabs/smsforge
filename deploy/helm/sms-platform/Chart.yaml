@@ -1,0 +1,10 @@
+apiVersion: v2
+name: sms-platform
+description: Digest-pinned application workloads for production-primary and fenced warm DR
+type: application
+version: 0.1.0
+appVersion: "release-digest-required"
+kubeVersion: ">=1.29.0-0 <1.34.0-0"
+annotations:
+  sms-platform.io/adr: "ADR-0005"
+  sms-platform.io/external-data-plane: "required"

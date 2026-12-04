@@ -1,0 +1,4 @@
+title = "SMS Platform custom Edge Functions secret scanning policy"
+
+[extend]
+useDefault = true

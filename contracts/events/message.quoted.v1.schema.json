@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/message.quoted.v1.schema.json",
+  "title": "message.quoted v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "message.quoted" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "message_id",
+            "quote_id",
+            "route_id",
+            "provider_id",
+            "encoding",
+            "segments",
+            "amount",
+            "currency",
+            "expires_at"
+          ],
+          "properties": {
+            "message_id": { "type": "string", "format": "uuid" },
+            "quote_id": { "type": "string", "format": "uuid" },
+            "route_id": { "type": "string", "format": "uuid" },
+            "provider_id": { "type": "string", "format": "uuid" },
+            "encoding": { "enum": ["gsm7", "gsm7_tr_nli", "ucs2"] },
+            "segments": { "type": "integer", "minimum": 1 },
+            "amount": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,6})?$" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "expires_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

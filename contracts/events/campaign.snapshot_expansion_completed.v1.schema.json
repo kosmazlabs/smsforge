@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms-platform.local/contracts/events/campaign.snapshot_expansion_completed.v1.schema.json",
+  "title": "Campaign snapshot expansion completed v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "deployment_id", "tenant_id", "aggregate_id", "correlation_id", "occurred_at", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_type": {"const": "campaign.snapshot_expansion_completed"},
+    "schema_version": {"const": 1},
+    "deployment_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "aggregate_id": {"type": "string", "format": "uuid"},
+    "correlation_id": {"type": "string", "format": "uuid"},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expansion_id", "snapshot_id", "material_hash", "manifest_hash", "total_count", "eligible_count", "suppressed_count", "invalid_count", "site_id", "deployment_epoch"],
+      "properties": {
+        "expansion_id": {"type": "string", "format": "uuid"},
+        "snapshot_id": {"type": "string", "format": "uuid"},
+        "material_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "manifest_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "total_count": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "eligible_count": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "suppressed_count": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "invalid_count": {"type": "integer", "minimum": 0, "maximum": 1000000},
+        "site_id": {"type": "string", "format": "uuid"},
+        "deployment_epoch": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

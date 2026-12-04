@@ -1,0 +1,4 @@
+export const companyName = "Northwind Telekom A.Ş.";
+export const tenantId = "northwind-production";
+export const publicBaseURL = "https://sms.northwind-telekom.com";
+export const senderHeader = "NORTHWIND";

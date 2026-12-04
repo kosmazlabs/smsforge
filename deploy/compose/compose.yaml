@@ -1,0 +1,1309 @@
+# SMS Platform local-only Compose override.
+#
+# Do not run this file alone. deploy/compose/bin/compose.sh layers it after the
+# vendored Supabase self-hosted v0.8.0 base and PostgreSQL 17 override.
+# This is not a production manifest. Every production OCI reference must be
+# converted to a tested per-architecture digest in the offline release manifest.
+
+name: sms-platform-local
+
+x-local-labels: &local-labels
+  sms.platform.manifest_scope: local_only
+  sms.platform.production_digest: required_before_use
+  sms.platform.real_send: forbidden
+
+x-core-profiles: &core-profiles
+  - core
+  - full
+  - test
+  - observability
+  - offline
+
+x-full-profiles: &full-profiles
+  - full
+  - test
+  - observability
+  - offline
+
+x-app-environment: &app-environment
+  APP_ENV: ${APP_ENV:-local}
+  DEPLOYMENT_ID: ${DEPLOYMENT_ID:-30000000-0000-4000-8000-000000000001}
+  SITE_ID: 30000000-0000-4000-8000-000000000002
+  SITE_ROLE: primary
+  JURISDICTION_PROFILE: TR
+  PUBLIC_BASE_URL: http://app.sms.localhost:8080
+  API_BASE_URL: http://api.sms.localhost:8080
+  CORS_ALLOWED_ORIGINS: http://app.sms.localhost:8080
+  DEPLOYMENT_EPOCH_SOURCE: local-static
+  REAL_SEND_ENABLED: "false"
+  PROVIDER_MODE: mock
+  IYS_MODE: fake
+  KEP_MODE: fake
+  ESIGN_MODE: fake
+  PAYMENT_MODE: fake
+  INVOICE_MODE: fake
+  REGISTRY_MODE: fake
+  JWKS_URL: http://api-gw:8000/auth/v1/.well-known/jwks.json
+  SUPABASE_INTERNAL_URL: http://api-gw:8000
+  SUPABASE_PUBLIC_URL: http://api.sms.localhost:8080
+  SUPABASE_ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-5000}
+  BACKUP_ENDPOINT: ""
+  API_SECRET: ${API_SECRET}
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  REDPANDA_BROKERS: redpanda:9092
+  REDPANDA_PLAINTEXT_FIXTURE: "true"
+  CLICKHOUSE_DSN: http://sms:${CLICKHOUSE_PASSWORD}@clickhouse:8123/sms
+  S3_ENDPOINT: http://object-store:9000
+  S3_REGION: local
+  # Exact application bucket allowlist. GLOBAL_S3_BUCKET remains separately
+  # provisioned for backward-compatible local Supabase storage fixtures.
+  S3_BUCKETS: tenant-documents,imports-quarantine,exports,kep-evidence,audit-evidence,branding,media-assets
+  S3_BUCKET: ${GLOBAL_S3_BUCKET:-sms-local}
+  S3_ACCESS_KEY_ID: ${OBJECT_STORE_ACCESS_KEY}
+  S3_SECRET_ACCESS_KEY: ${OBJECT_STORE_SECRET_KEY}
+  CLAMAV_ADDRESS: clamav:3310
+  SHUTDOWN_TIMEOUT: 15s
+
+x-app-base: &app-base
+  profiles: *core-profiles
+  restart: unless-stopped
+  pull_policy: build
+  read_only: true
+  init: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  networks: [default]
+  depends_on:
+    seed-runner:
+      condition: service_completed_successfully
+    object-store-init:
+      condition: service_completed_successfully
+    redpanda-topic-init:
+      condition: service_completed_successfully
+
+services:
+  # Vendored Supabase overrides. container_name is removed so test projects are
+  # isolated, and every writable path is redirected away from vendored files.
+  studio:
+    container_name: !reset null
+    profiles: [full, observability, offline]
+    labels: *local-labels
+    depends_on:
+      seed-runner:
+        condition: service_completed_successfully
+    environment:
+      PGRST_DB_SCHEMAS: api,graphql_public
+    volumes: !override
+      - studio-snippets:/app/snippets
+      - ./volumes/functions:/app/edge-functions:ro
+
+  api-gw:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    networks: [default, local_ingress]
+    depends_on: !override
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    ports: !override
+      - 127.0.0.1:${SUPABASE_HTTP_PORT:-54321}:8000
+
+  auth:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    environment:
+      GOTRUE_JWT_KEYS: ${JWT_KEYS}
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_SMS_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+
+  rest:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    depends_on:
+      seed-runner:
+        condition: service_completed_successfully
+    environment:
+      PGRST_DB_SCHEMAS: api,graphql_public
+      PGRST_JWT_SECRET: ${JWT_JWKS}
+
+  realtime:
+    container_name: !reset null
+    profiles: *full-profiles
+    labels: *local-labels
+    environment:
+      API_JWT_JWKS: ${JWT_JWKS}
+
+  storage:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    depends_on:
+      object-store-init:
+        condition: service_completed_successfully
+    environment:
+      JWT_JWKS: ${JWT_JWKS}
+      STORAGE_BACKEND: s3
+      GLOBAL_S3_ENDPOINT: http://object-store:9000
+      GLOBAL_S3_PROTOCOL: http
+      GLOBAL_S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${OBJECT_STORE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${OBJECT_STORE_SECRET_KEY}
+    volumes: !override []
+
+  imgproxy:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    volumes: !override
+      - imgproxy-data:/var/lib/storage
+
+  meta:
+    container_name: !reset null
+    profiles: [full, observability, offline]
+    labels: *local-labels
+
+  functions:
+    container_name: !reset null
+    profiles: *full-profiles
+    labels: *local-labels
+    environment:
+      SUPABASE_JWKS: ${JWT_JWKS}
+    volumes: !override
+      - ./volumes/functions:/home/deno/functions:ro
+      - deno-cache:/root/.cache/deno
+
+  db:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    volumes: !override
+      - ./volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+      - ./volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - sms-postgres-data:/var/lib/postgresql/data
+      - ./volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+      - ./volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+      - ./volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+      - db-config:/etc/postgresql-custom
+
+  supavisor:
+    container_name: !reset null
+    profiles: *core-profiles
+    labels: *local-labels
+    networks: [default, local_ingress]
+    ports: !override
+      - 127.0.0.1:${SUPABASE_DB_PORT:-54322}:5432
+      - 127.0.0.1:${SUPABASE_POOLER_PORT:-6543}:6543
+
+  migration-runner:
+    image: supabase/postgres:17.6.1.136
+    profiles: *core-profiles
+    pull_policy: missing
+    restart: "no"
+    user: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/runner/run-migrations.sh"]
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ../bin/run-migrations.sh:/runner/run-migrations.sh:ro
+      - ../bin/migration-status.sh:/runner/migration-status.sh:ro
+      - ../../../supabase:/workspace/supabase:ro
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: idempotent_project_migration_runner
+
+  runtime-role-runner:
+    image: supabase/postgres:17.6.1.136
+    profiles: *core-profiles
+    pull_policy: missing
+    restart: "no"
+    user: postgres
+    depends_on:
+      migration-runner:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/runner/provision-runtime-roles.sh"]
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RUNTIME_CONTROL_API_PASSWORD: ${RUNTIME_CONTROL_API_PASSWORD}
+      RUNTIME_INGEST_PASSWORD: ${RUNTIME_INGEST_PASSWORD}
+      RUNTIME_COMPLIANCE_PASSWORD: ${RUNTIME_COMPLIANCE_PASSWORD}
+      RUNTIME_BILLING_PASSWORD: ${RUNTIME_BILLING_PASSWORD}
+      RUNTIME_ROUTING_PASSWORD: ${RUNTIME_ROUTING_PASSWORD}
+      RUNTIME_SCHEDULER_PASSWORD: ${RUNTIME_SCHEDULER_PASSWORD}
+      RUNTIME_DLR_PASSWORD: ${RUNTIME_DLR_PASSWORD}
+      RUNTIME_ARCHIVE_PASSWORD: ${RUNTIME_ARCHIVE_PASSWORD}
+      RUNTIME_AUDIT_WRITER_PASSWORD: ${RUNTIME_AUDIT_WRITER_PASSWORD}
+      RUNTIME_MEDIA_GATEWAY_PASSWORD: ${RUNTIME_MEDIA_GATEWAY_PASSWORD}
+      RUNTIME_MEDIA_OBJECT_GATEWAY_PASSWORD: ${RUNTIME_MEDIA_OBJECT_GATEWAY_PASSWORD}
+      RUNTIME_STANDBY_READINESS_PASSWORD: ${RUNTIME_STANDBY_READINESS_PASSWORD}
+    volumes:
+      - ../bin/provision-runtime-roles.sh:/runner/provision-runtime-roles.sh:ro
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: least_privilege_runtime_role_provisioner
+
+  seed-runner:
+    image: supabase/postgres:17.6.1.136
+    profiles: *core-profiles
+    pull_policy: missing
+    restart: "no"
+    user: "${LOCAL_HOST_UID}:${LOCAL_HOST_GID}"
+    depends_on:
+      local-auth-user-runner:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/runner/apply-seeds.sh"]
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      REAL_SEND_ENABLED: "false"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      LOCAL_DEMO_CREDENTIALS_FILE: /run/local/demo-credentials.env
+      LOCAL_DEMO_SEED_MATERIAL_FILE: /run/local/seed-material.env
+    volumes:
+      - ../bin/apply-seeds.sh:/runner/apply-seeds.sh:ro
+      - ../../../supabase:/workspace/supabase:ro
+      - ${LOCAL_DEMO_CREDENTIALS_FILE}:/run/local/demo-credentials.env:ro
+      - ${LOCAL_DEMO_SEED_MATERIAL_DIR}/seed-material.env:/run/local/seed-material.env:ro
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: checksum_locked_local_seed_runner
+
+  local-auth-user-runner:
+    image: node:24.19.0-bookworm-slim
+    profiles: *core-profiles
+    pull_policy: missing
+    restart: "no"
+    user: "${LOCAL_HOST_UID}:${LOCAL_HOST_GID}"
+    depends_on:
+      auth:
+        condition: service_healthy
+      runtime-role-runner:
+        condition: service_completed_successfully
+    entrypoint: ["node", "/runner/provision-local-auth-users.js"]
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      REAL_SEND_ENABLED: "false"
+      AUTH_INTERNAL_URL: http://auth:9999
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      API_SECRET: ${API_SECRET}
+      LOCAL_DEMO_CREDENTIALS_FILE: /run/local/demo-credentials.env
+      LOCAL_DEMO_SEED_MATERIAL_DIR: /run/local/seed-material
+    volumes:
+      - ../bin/provision-local-auth-users.js:/runner/provision-local-auth-users.js:ro
+      - ${LOCAL_DEMO_CREDENTIALS_FILE}:/run/local/demo-credentials.env:ro
+      - ${LOCAL_DEMO_SEED_MATERIAL_DIR}:/run/local/seed-material:rw
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: deterministic_local_gotrue_user_provisioner
+
+  object-store:
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
+    profiles: *core-profiles
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${OBJECT_STORE_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${OBJECT_STORE_SECRET_KEY}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - object-store-data:/data
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.local_storage_note: legacy_minio_image_no_host_port
+
+  object-store-init:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    profiles: *core-profiles
+    restart: "no"
+    depends_on:
+      object-store:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set local http://object-store:9000 "$${OBJECT_STORE_ACCESS_KEY}" "$${OBJECT_STORE_SECRET_KEY}"
+        legacy_bucket="$${GLOBAL_S3_BUCKET}"
+        case "$${legacy_bucket}" in
+          ''|.*|*.|*..*|*[!a-z0-9.-]*)
+            echo "invalid local legacy bucket name" >&2
+            exit 64
+            ;;
+        esac
+        if [ "$${#legacy_bucket}" -lt 3 ] || [ "$${#legacy_bucket}" -gt 63 ]; then
+          echo "invalid local legacy bucket length" >&2
+          exit 64
+        fi
+        for bucket in tenant-documents imports-quarantine exports kep-evidence branding media-assets; do
+          mc mb --ignore-existing "local/$${bucket}"
+        done
+        mc mb --ignore-existing --with-lock local/audit-evidence
+        mc version enable local/audit-evidence
+        mc mb --ignore-existing "local/$${legacy_bucket}"
+    environment:
+      MC_CONFIG_DIR: /tmp/mc
+      OBJECT_STORE_ACCESS_KEY: ${OBJECT_STORE_ACCESS_KEY}
+      OBJECT_STORE_SECRET_KEY: ${OBJECT_STORE_SECRET_KEY}
+      GLOBAL_S3_BUCKET: ${GLOBAL_S3_BUCKET:-sms-local}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  redis:
+    image: redis:8.10.0-alpine3.23
+    profiles: *core-profiles
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    user: "999:1000"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev,uid=999,gid=1000,mode=0700,size=256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.1.17
+    profiles: *core-profiles
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --memory
+      - 768M
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - internal://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092
+      - --pandaproxy-addr
+      - 0.0.0.0:8082
+      - --advertise-pandaproxy-addr
+      - redpanda:8082
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy --api-urls=redpanda:9644"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  redpanda-topic-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.1.17
+    profiles: *core-profiles
+    pull_policy: missing
+    restart: "no"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        # Local/CI intentionally scales partitions down for one 768 MiB shard.
+        # Production counts remain authoritative in AsyncAPI x-partitions.
+        broker='redpanda:9092'
+        topics='messages.accepted.v1 messages.cleared.v1 messages.quoted.v1 messages.funded.v1 messages.dispatch.v1 messages.priority.otp.v1 deliveries.received.v1 inbound.received.v1 provider.ingest.quarantined.v1 media.action_requested.v1 media.action_completed.v1 media.asset_registered.v1 media.asset_registered.dlq.v1 media.asset_retired.v1 media.asset_retired.dlq.v1 media.asset_grant_issued.v1 media.asset_grant_issued.dlq.v1 media.asset_grant_revoked.v1 media.asset_grant_revoked.dlq.v1 media.asset_accessed.v1 media.asset_accessed.dlq.v1 media.playback_requested.v1 media.playback_requested.dlq.v1 media.playback_operation_requested.v1 media.playback_operation_requested.dlq.v1 media.playback_operation_completed.v1 media.playback_operation_completed.dlq.v1 media.playback_event_received.v1 media.playback_event_received.dlq.v1 consents.changed.v1 audit.events.v1 webhooks.pending.v1 campaigns.run.requested.v1 exports.completed.v1 audit.evidence.archived.v1 messages.accepted.dlq.v1 messages.cleared.dlq.v1 messages.quoted.dlq.v1 messages.funded.dlq.v1 messages.dispatch.dlq.v1 messages.priority.otp.dlq.v1 deliveries.received.dlq.v1 inbound.received.dlq.v1 provider.ingest.quarantined.dlq.v1 media.action_requested.dlq.v1 media.action_completed.dlq.v1 consents.changed.dlq.v1 audit.events.dlq.v1 webhooks.pending.dlq.v1 campaigns.run.requested.dlq.v1 exports.completed.dlq.v1 audit.evidence.archived.dlq.v1'
+        rpk cluster config set --no-confirm -X brokers="$$broker" -X admin.hosts=redpanda:9644 auto_create_topics_enabled false
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=604800000 -c compression.type=producer messages.accepted.v1 messages.cleared.v1 messages.quoted.v1 messages.funded.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 8 -r 1 -c retention.ms=259200000 -c compression.type=producer messages.dispatch.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=86400000 -c compression.type=producer messages.priority.otp.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 8 -r 1 -c retention.ms=604800000 -c compression.type=producer deliveries.received.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 2 -r 1 -c retention.ms=2592000000 -c compression.type=producer inbound.received.v1 consents.changed.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 2 -r 1 -c retention.ms=7776000000 -c compression.type=producer provider.ingest.quarantined.v1 provider.ingest.quarantined.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=2592000000 -c compression.type=producer media.action_requested.v1 media.action_completed.v1 media.action_requested.dlq.v1 media.action_completed.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=604800000 -c compression.type=producer media.asset_grant_issued.v1 media.asset_grant_revoked.v1 media.asset_grant_issued.dlq.v1 media.asset_grant_revoked.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=2592000000 -c compression.type=producer media.asset_registered.v1 media.asset_retired.v1 media.asset_accessed.v1 media.playback_requested.v1 media.playback_operation_requested.v1 media.playback_operation_completed.v1 media.asset_registered.dlq.v1 media.asset_retired.dlq.v1 media.asset_accessed.dlq.v1 media.playback_requested.dlq.v1 media.playback_operation_requested.dlq.v1 media.playback_operation_completed.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=7776000000 -c compression.type=producer media.playback_event_received.v1 media.playback_event_received.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=7776000000 -c compression.type=producer audit.events.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=604800000 -c compression.type=producer webhooks.pending.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=604800000 -c compression.type=producer campaigns.run.requested.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=2592000000 -c compression.type=producer exports.completed.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 4 -r 1 -c retention.ms=7776000000 -c compression.type=producer audit.evidence.archived.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 1 -r 1 -c retention.ms=2592000000 -c compression.type=producer exports.completed.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 1 -r 1 -c retention.ms=7776000000 -c compression.type=producer audit.evidence.archived.dlq.v1
+        rpk topic create --if-not-exists -X brokers="$$broker" -p 2 -r 1 -c retention.ms=2592000000 -c compression.type=producer messages.accepted.dlq.v1 messages.cleared.dlq.v1 messages.quoted.dlq.v1 messages.funded.dlq.v1 messages.dispatch.dlq.v1 messages.priority.otp.dlq.v1 deliveries.received.dlq.v1 inbound.received.dlq.v1 consents.changed.dlq.v1 audit.events.dlq.v1 webhooks.pending.dlq.v1 campaigns.run.requested.dlq.v1
+        # --if-not-exists does not reconcile an existing topic. Repair the
+        # closed no-compression contract on only the exact reviewed topic set.
+        rpk topic alter-config --no-confirm -X brokers="$$broker" --set compression.type=producer $$topics
+    read_only: true
+    healthcheck:
+      disable: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: scaled_local_idempotent_redpanda_topic_provisioner
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3.17.110
+    profiles: *full-profiles
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: sms
+      CLICKHOUSE_USER: sms
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user sms --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../config/clickhouse-users.xml:/etc/clickhouse-server/config.d/local-limits.xml:ro
+      - ../config/clickhouse-init.sql:/docker-entrypoint-initdb.d/001-reporting.sql:ro
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+  clickhouse-schema-init:
+    image: clickhouse/clickhouse-server:26.3.17.110
+    profiles: *full-profiles
+    pull_policy: missing
+    restart: "no"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        clickhouse-client --host clickhouse --user sms --password "$$CLICKHOUSE_PASSWORD" --multiquery < /schema/001-reporting.sql
+        test "$$(clickhouse-client --host clickhouse --user sms --password "$$CLICKHOUSE_PASSWORD" --query 'EXISTS TABLE sms.reporting_projections_v1')" = 1
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - ../config/clickhouse-init.sql:/schema/001-reporting.sql:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: idempotent_clickhouse_reporting_schema_bootstrap
+
+  mailpit:
+    image: axllent/mailpit:v1.30.7
+    profiles: *full-profiles
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8025/livez"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - mailpit-data:/data
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  clamav:
+    image: clamav/clamav-debian:1.5.4
+    profiles: *full-profiles
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 2m
+    volumes:
+      - clamav-data:/var/lib/clamav
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  control-api:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/control-api:${APP_IMAGE_TAG:-dev}
+    # Import verification and XLSX parsing may each hold one bounded compressed
+    # copy. Keep the writable area above twice the default 100 MiB upload ceiling
+    # while the rest of the root filesystem remains read-only.
+    tmpfs: !override
+      - /tmp:rw,noexec,nosuid,size=256m
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: control-api
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8081
+      DATABASE_URL: postgres://sms_local_control_api:${RUNTIME_CONTROL_API_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+      CAMPAIGN_TEST_SEND_DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8081/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: health_only
+      sms.platform.not_available_until_phase: "2"
+
+  message-api:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/message-api:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: message-api
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8082
+      DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8082/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: health_only
+      sms.platform.not_available_until_phase: "3"
+
+  pipeline-worker:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: outbox
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: durable_outbox_relay
+
+  storage-scan-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    depends_on:
+      seed-runner:
+        condition: service_completed_successfully
+      redpanda-topic-init:
+        condition: service_completed_successfully
+      object-store-init:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: compliance
+      DATABASE_URL: postgres://sms_local_compliance:${RUNTIME_COMPLIANCE_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: object_quarantine_scan_and_message_compliance
+      sms.platform.local_storage_note: minio_and_clamav_fixtures_only
+
+  quote-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: quote
+      PIPELINE_PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: deterministic_quote_stage
+
+  billing-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: billing
+      DATABASE_URL: postgres://sms_local_billing:${RUNTIME_BILLING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: atomic_wallet_hold_and_message_funding_stage
+
+  routing-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: routing
+      PIPELINE_LOCAL_DEPLOYMENT_EPOCH: "1"
+      PIPELINE_PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: fenced_routing_and_dispatch_stage
+
+  campaign-scheduler:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: scheduler
+      PIPELINE_LOCAL_DEPLOYMENT_EPOCH: "1"
+      CAMPAIGN_SCHEDULER_ACTOR_ID: f3000000-0000-4000-8000-000000000001
+      DATABASE_URL: postgres://sms_local_scheduler:${RUNTIME_SCHEDULER_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: fenced_campaign_schedule_claim_and_run_event
+
+  report-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: report
+      DATABASE_URL: postgres://sms_local_archive:${RUNTIME_ARCHIVE_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    depends_on:
+      seed-runner:
+        condition: service_completed_successfully
+      object-store-init:
+        condition: service_completed_successfully
+      redpanda-topic-init:
+        condition: service_completed_successfully
+      clickhouse-schema-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: durable_pii_controlled_report_artifacts
+      sms.platform.local_projection_note: bounded_http_clickhouse_projection_v1
+
+  archive-worker:
+    <<: *app-base
+    profiles: *full-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: archive
+      PIPELINE_LOCAL_DEPLOYMENT_EPOCH: "1"
+      DATABASE_URL: postgres://sms_local_archive:${RUNTIME_ARCHIVE_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: fenced_hash_chain_worm_archive
+      sms.platform.local_worm_note: minio_object_lock_and_non_kms_fixture_only
+
+  pipeline-webhook:
+    <<: *app-base
+    profiles: [full]
+    user: "${LOCAL_HOST_UID}:${LOCAL_HOST_GID}"
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/pipeline-worker:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: pipeline-worker
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8083
+      WORKER_MODE: webhook
+      WEBHOOK_WORKER_ACTOR_ID: f3000000-0000-4000-8000-000000000001
+      WEBHOOK_HTTP_TIMEOUT: 10s
+      WEBHOOK_SECRET_DIRECTORY: /var/run/secrets/sms-platform/webhook
+      WEBHOOK_ALLOW_LOCAL_HTTP_FIXTURE: "true"
+      WEBHOOK_LOCAL_DEPLOYMENT_EPOCH: "1"
+      EGRESS_ALLOWED_HOSTS: 127.0.0.1
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    volumes:
+      - ${LOCAL_WEBHOOK_SECRET_DIRECTORY}:/var/run/secrets/sms-platform/webhook:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8083/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: local_signed_webhook_delivery_fixture
+
+  local-webhook-receiver:
+    profiles: [full]
+    restart: unless-stopped
+    pull_policy: build
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/local-webhook-receiver:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.webhook-receiver
+      args:
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+    network_mode: service:pipeline-webhook
+    depends_on:
+      pipeline-webhook:
+        condition: service_started
+    user: "${LOCAL_HOST_UID}:${LOCAL_HOST_GID}"
+    read_only: true
+    init: true
+    volumes:
+      - ${LOCAL_WEBHOOK_SECRET_DIRECTORY}:/var/run/secrets/sms-platform/webhook:ro
+    healthcheck:
+      test: ["CMD", "/app/receiver", "probe"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      <<: *local-labels
+      sms.platform.capability: bounded_signed_webhook_loopback_receiver
+
+  provider-gateway:
+    <<: *app-base
+    networks: [default, local_ingress]
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/provider-gateway:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: provider-gateway
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8084
+      PROVIDER_ID: f2000000-0000-4000-8000-000000000001
+      PROVIDER_MAINTENANCE_TENANT_ID: 40000000-0000-4000-8000-00000000000a
+      PROVIDER_MOCK_SCENARIO: ${PROVIDER_MOCK_SCENARIO:-immediate_delivered}
+      PROVIDER_MOCK_DEPLOYMENT_EPOCH: "1"
+      PROVIDER_CALLBACK_FIXTURE_KEY: ${PROVIDER_CALLBACK_FIXTURE_KEY}
+      DATABASE_URL: postgres://sms_local_routing:${RUNTIME_ROUTING_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    ports:
+      - "127.0.0.1:58084:8084"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8084/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: deterministic_mock_provider_dispatch
+
+  smpp-server:
+    <<: *app-base
+    networks: [default, local_ingress]
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/smpp-server:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: smpp-server
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8085
+      SMPP_ADDR: :2775
+      SMPP_ALLOW_PLAINTEXT: "true"
+      DATABASE_URL: postgres://sms_local_ingest:${RUNTIME_INGEST_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    ports:
+      - 127.0.0.1:${LOCAL_SMPP_PORT:-2775}:2775
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8085/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: customer_smpp_local_plaintext_fixture
+      sms.platform.real_send: forbidden
+
+  integration-gateway:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/integration-gateway:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: integration-gateway
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      <<: *app-environment
+      HTTP_ADDR: :8086
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8086/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: deterministic_fake_enterprise_integrations
+
+  media-gateway:
+    <<: *app-base
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/media-gateway:${APP_IMAGE_TAG:-dev}
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.backend
+      args:
+        SERVICE: media-gateway
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26.7-bookworm}
+        VERSION: ${APP_VERSION:-dev}
+        COMMIT: ${APP_COMMIT:-unknown}
+        BUILD_TIME: ${APP_BUILD_TIME:-unknown}
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_VERSION: ${APP_VERSION:-dev}
+      HTTP_ADDR: :8087
+      DEPLOYMENT_ID: ${DEPLOYMENT_ID:-30000000-0000-4000-8000-000000000001}
+      SITE_ID: 30000000-0000-4000-8000-000000000002
+      SITE_ROLE: primary
+      JURISDICTION_PROFILE: TR
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1}
+      OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-5000}
+      SHUTDOWN_TIMEOUT: 15s
+      # The normal local topology inventories and health-checks the binary but
+      # cannot select a DMD route, local packet fixture or external effect.
+      DMD_MODE: disabled
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8087/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: dmd_disabled_inert_runtime
+      sms.platform.dmd_mode: disabled
+
+  web:
+    profiles: *core-profiles
+    image: ${APP_IMAGE_PREFIX:-sms-platform-local}/web:${APP_IMAGE_TAG:-dev}
+    pull_policy: build
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/Dockerfile.web
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24.19.0-bookworm-slim}
+        PNPM_VERSION: ${PNPM_VERSION:-11.23.0}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ../.local/runtime-config.json:/usr/share/nginx/html/runtime-config.json:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    labels:
+      <<: *local-labels
+      sms.platform.capability: route_shell_only
+      sms.platform.not_available_until_phase: "6"
+      sms.platform.dependency_lock: frozen_pnpm_11_23_0
+
+  local-gateway:
+    image: caddy:2.10.2-alpine
+    profiles: *core-profiles
+    restart: unless-stopped
+    networks: [default, local_ingress]
+    depends_on:
+      api-gw:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+      control-api:
+        condition: service_healthy
+      message-api:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:${LOCAL_HTTP_PORT:-8080}:8080
+    volumes:
+      - ../config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.157.0
+    profiles: [observability, offline]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    read_only: true
+    init: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    volumes:
+      - ../config/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      tempo:
+        condition: service_started
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  alertmanager:
+    image: prom/alertmanager:v0.33.1
+    profiles: [observability, offline]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ../config/alertmanager.yaml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  prometheus:
+    image: prom/prometheus:v3.12.0
+    profiles: [observability, offline]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ../config/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ../config/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      alertmanager:
+        condition: service_started
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  loki:
+    image: grafana/loki:3.7.4
+    profiles: [observability, offline]
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ../config/loki.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/var/loki
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  tempo:
+    image: grafana/tempo:3.0.2
+    profiles: [observability, offline]
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/local.yaml"]
+    volumes:
+      - ../config/tempo.yaml:/etc/tempo/local.yaml:ro
+      - tempo-data:/var/tempo
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+  grafana:
+    image: grafana/grafana:13.1.4
+    profiles: [observability, offline]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: localadmin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      prometheus:
+        condition: service_started
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels: *local-labels
+
+networks:
+  default:
+    internal: true
+    labels: *local-labels
+  local_ingress:
+    internal: false
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    labels: *local-labels
+
+volumes:
+  sms-postgres-data:
+  studio-snippets:
+  imgproxy-data:
+  object-store-data:
+  redpanda-data:
+  clickhouse-data:
+  mailpit-data:
+  clamav-data:
+  caddy-data:
+  caddy-config:
+  alertmanager-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:

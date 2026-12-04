@@ -1,0 +1,49 @@
+# syntax=docker/dockerfile:1.11
+
+FROM supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+
+USER 0:0
+
+RUN --network=none set -eu; \
+    source=/etc/postgresql-custom; \
+    template=/usr/local/share/sms-postgresql-custom-template; \
+    test -d "$source"; \
+    test ! -L "$source"; \
+    test ! -e "$source/pgsodium_root.key"; \
+    test ! -L "$source/pgsodium_root.key"; \
+    unsupported=$(find "$source" -mindepth 1 ! -type d ! -type f -print -quit); \
+    test -z "$unsupported"; \
+    source_directories=$(find "$source" -type d -print); \
+    source_files=$(find "$source" -type f -print); \
+    test "$(printf '%s\n' "$source_directories" | wc -l)" -eq 12; \
+    test "$(printf '%s\n' "$source_files" | wc -l)" -eq 19; \
+    install -d -o 0 -g 0 -m 0555 "$template"; \
+    cp -a "$source"/. "$template"/; \
+    chown -R 0:0 "$template"; \
+    find "$template" -type d -exec chmod 0555 {} +; \
+    find "$template" -type f -exec chmod 0444 {} +; \
+    test "$(stat -c '%u:%g:%a' "$template")" = '0:0:555'; \
+    unsupported=$(find "$template" -mindepth 1 ! -type d ! -type f -print -quit); \
+    test -z "$unsupported"; \
+    template_directories=$(find "$template" -type d -print); \
+    template_files=$(find "$template" -type f -print); \
+    test "$(printf '%s\n' "$template_directories" | wc -l)" -eq 12; \
+    test "$(printf '%s\n' "$template_files" | wc -l)" -eq 19; \
+    for directory in conf.d extension-custom-scripts; do \
+      test -d "$template/$directory"; \
+      test ! -L "$template/$directory"; \
+      test "$(stat -c '%u:%g:%a' "$template/$directory")" = '0:0:555'; \
+    done; \
+    for config in wal-g.conf read-replica.conf supautils.conf; do \
+      test -f "$template/$config"; \
+      test ! -L "$template/$config"; \
+      test "$(stat -c '%u:%g:%a' "$template/$config")" = '0:0:444'; \
+    done; \
+    test ! -e "$template/pgsodium_root.key"; \
+    test ! -L "$template/pgsodium_root.key"
+
+COPY --chown=0:0 --chmod=0755 deploy/compose/bin/postgres-test-entrypoint.sh \
+    /usr/local/bin/sms-test-postgres-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/sms-test-postgres-entrypoint.sh"]
+

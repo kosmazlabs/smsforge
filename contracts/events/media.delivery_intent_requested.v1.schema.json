@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.delivery_intent_requested.v1.schema.json",
+  "title": "media.delivery_intent_requested v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "media.delivery_intent_requested" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "delivery_intent_id",
+            "source_kind",
+            "profile_snapshot_id",
+            "media_kind",
+            "delivery_mode",
+            "orchestration_policy_snapshot_id",
+            "request_sha256",
+            "site_id",
+            "deployment_epoch",
+            "requested_at"
+          ],
+          "properties": {
+            "delivery_intent_id": { "type": "string", "format": "uuid" },
+            "source_kind": {
+              "type": "string",
+              "enum": ["public_api", "dmd_trigger", "sms_alias"]
+            },
+            "trigger_receipt_id": {
+              "oneOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ]
+            },
+            "profile_snapshot_id": { "type": "string", "format": "uuid" },
+            "media_kind": {
+              "type": "string",
+              "enum": ["audio", "video", "audio_video"]
+            },
+            "delivery_mode": {
+              "type": "string",
+              "enum": ["live_session", "in_call_playback"]
+            },
+            "orchestration_policy_snapshot_id": { "type": "string", "format": "uuid" },
+            "request_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "site_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{2,62}$"
+            },
+            "deployment_epoch": { "type": "integer", "minimum": 1 },
+            "requested_at": { "type": "string", "format": "date-time" }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": ["source_kind"],
+                "properties": { "source_kind": { "const": "dmd_trigger" } }
+              },
+              "then": {
+                "required": ["trigger_receipt_id"],
+                "properties": {
+                  "trigger_receipt_id": { "type": "string", "format": "uuid" }
+                }
+              },
+              "else": {
+                "properties": { "trigger_receipt_id": { "type": "null" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

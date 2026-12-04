@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "incident_id": "REPLACE-INCIDENT-ID",
+  "deployment_id": "REPLACE-DEPLOYMENT-ID",
+  "source_site": "production-primary",
+  "target_site": "production-dr",
+  "lag_seconds": 999999,
+  "primary_lsn": "REPLACE-PRIMARY-LSN",
+  "standby_lsn": "REPLACE-STANDBY-LSN",
+  "measured_at": "1970-01-01T00:00:00Z",
+  "evidence_ref": "REPLACE-IMMUTABLE-EVIDENCE-REF"
+}

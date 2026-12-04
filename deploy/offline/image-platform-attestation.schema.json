@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/phase8-image-platform-attestation-v1.json",
+  "title": "Phase 8 signed image-platform attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "architecture",
+    "image_name",
+    "manifest_digest",
+    "oci_archive_sha256",
+    "platform_digest",
+    "sbom_sha256",
+    "schema",
+    "signature_algorithm"
+  ],
+  "properties": {
+    "architecture": {"enum": ["amd64", "arm64"]},
+    "image_name": {"type": "string", "minLength": 1, "maxLength": 256},
+    "manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "oci_archive_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "platform_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "sbom_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "schema": {"const": "sms.phase8.image-platform-attestation.v1"},
+    "signature_algorithm": {"const": "openssl-dgst-sha256"}
+  }
+}

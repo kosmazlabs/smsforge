@@ -1,0 +1,1013 @@
+asyncapi: 3.0.0
+info:
+  title: Toplu SMS Platform Internal Events
+  version: 1.4.0
+  description: |
+    Versioned Redpanda contracts for the message data plane. PostgreSQL messages,
+    message_events, transactional outbox, and consumer inbox tables remain the system
+    of record. Redpanda transports events and may replay them; consumers must be
+    idempotent.
+  license:
+    name: Proprietary
+defaultContentType: application/json
+servers:
+  local:
+    host: redpanda:9092
+    protocol: kafka
+    description: Local synthetic-data broker. Production TLS/SASL and ACL values are deployment configuration.
+channels:
+  messagesAccepted:
+    address: messages.accepted.v1
+    description: A logical message and outbox event were committed atomically.
+    messages:
+      messageAccepted:
+        $ref: "#/components/messages/MessageAccepted"
+    x-partitions: 48
+    x-retention: 7d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: messages.accepted.dlq.v1
+  messagesCleared:
+    address: messages.cleared.v1
+    description: All current hard compliance checks passed.
+    messages:
+      messageCleared:
+        $ref: "#/components/messages/MessageCleared"
+    x-partitions: 48
+    x-retention: 7d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: messages.cleared.dlq.v1
+  messagesQuoted:
+    address: messages.quoted.v1
+    description: A versioned capability, route, segment, and price snapshot was selected.
+    messages:
+      messageQuoted:
+        $ref: "#/components/messages/MessageQuoted"
+    x-partitions: 48
+    x-retention: 7d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: messages.quoted.dlq.v1
+  messagesFunded:
+    address: messages.funded.v1
+    description: A wallet hold was reserved for the quoted amount.
+    messages:
+      messageFunded:
+        $ref: "#/components/messages/MessageFunded"
+    x-partitions: 48
+    x-retention: 7d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: messages.funded.dlq.v1
+  messagesDispatch:
+    address: messages.dispatch.v1
+    description: A persisted submit attempt is ready for provider submission.
+    messages:
+      messageDispatch:
+        $ref: "#/components/messages/MessageDispatch"
+    x-partitions: 96
+    x-retention: 3d
+    x-key: provider_id + msisdn_token
+    x-dlq-address: messages.dispatch.dlq.v1
+  messagesPriorityOtp:
+    address: messages.priority.otp.v1
+    description: Reserved-capacity OTP dispatch. Payload message_class must equal otp.
+    messages:
+      messageDispatch:
+        $ref: "#/components/messages/MessageDispatch"
+    x-payload-invariant: payload.message_class == otp
+    x-partitions: 32
+    x-retention: 1d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: messages.priority.otp.dlq.v1
+  deliveriesReceived:
+    address: deliveries.received.v1
+    description: A provider delivery report was normalized and durably received.
+    messages:
+      deliveryReceived:
+        $ref: "#/components/messages/DeliveryReceived"
+    x-partitions: 96
+    x-retention: 7d
+    x-key: tenant_id + ":" + message_id
+    x-dlq-address: deliveries.received.dlq.v1
+  inboundReceived:
+    address: inbound.received.v1
+    description: An MO record was persisted; message text remains encrypted outside the event.
+    messages:
+      inboundReceived:
+        $ref: "#/components/messages/InboundReceived"
+    x-partitions: 16
+    x-retention: 30d
+    x-key: tenant_id + ":" + inbound_id
+    x-dlq-address: inbound.received.dlq.v1
+  providerIngestQuarantined:
+    address: provider.ingest.quarantined.v1
+    description: A provider DLR or MO with permanently unsupported semantics was atomically quarantined after its exact encrypted ingress evidence was committed; this notification contains no raw PDU, provider event key, request hash or recipient data.
+    messages:
+      providerIngestQuarantined:
+        $ref: "#/components/messages/ProviderIngestQuarantined"
+    x-partitions: 16
+    x-retention: 90d
+    x-key: tenant_id + ":" + quarantine_id
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: provider.ingest.quarantined.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  consentsChanged:
+    address: consents.changed.v1
+    description: Local consent changed; RET always overrides ONAY.
+    messages:
+      consentChanged:
+        $ref: "#/components/messages/ConsentChanged"
+    x-partitions: 16
+    x-retention: 30d
+    x-key: tenant_id + msisdn_token
+    x-dlq-address: consents.changed.dlq.v1
+  auditEvents:
+    address: audit.events.v1
+    description: Append-only, PII-minimized audit projection event.
+    messages:
+      auditEvent:
+        $ref: "#/components/messages/AuditEvent"
+    x-partitions: 32
+    x-retention: 90d
+    x-key: tenant_id
+    x-dlq-address: audit.events.dlq.v1
+  webhooksPending:
+    address: webhooks.pending.v1
+    description: A durable customer webhook delivery is ready or due for retry; its payload_ref names only the tenant-owned database delivery record.
+    messages:
+      webhookPending:
+        $ref: "#/components/messages/WebhookPending"
+    x-partitions: 32
+    x-retention: 7d
+    x-key: tenant_id + ":" + endpoint_id
+    x-consumer-group: pipeline-webhook-v1
+    x-commit-policy: manual after durable success/retry/DLQ settlement
+    x-fencing: current deployment_epoch required before external I/O
+    x-dlq-address: webhooks.pending.dlq.v1
+  campaignRunsRequested:
+    address: campaigns.run.requested.v1
+    description: A finalized due campaign was atomically moved to reserving with a site and deployment epoch claim.
+    messages:
+      campaignRunRequested:
+        $ref: "#/components/messages/CampaignRunRequested"
+    x-partitions: 32
+    x-retention: 7d
+    x-key: tenant_id + ":" + campaign_id
+    x-fencing: payload site_id and deployment_epoch are required before campaign reservation or dispatch
+    x-dlq-address: campaigns.run.requested.dlq.v1
+  campaignSnapshotExpansionsCompleted:
+    address: campaigns.snapshot.expansion.completed.v1
+    description: A bounded, immutable recipient expansion and aggregate manifest were atomically finalized; payload contains identifiers, counts, and hashes only.
+    messages:
+      campaignSnapshotExpansionCompleted:
+        $ref: "#/components/messages/CampaignSnapshotExpansionCompleted"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + campaign_id
+    x-fencing: payload site_id and deployment_epoch identify the primary-site finalizer claim
+    x-pii: forbidden
+    x-dlq-address: campaigns.snapshot.expansion.completed.dlq.v1
+  exportsCompleted:
+    address: exports.completed.v1
+    description: A PostgreSQL-frozen report snapshot was projected and its PII-controlled object artifact committed atomically.
+    messages:
+      exportCompleted:
+        $ref: "#/components/messages/ExportCompleted"
+    x-partitions: 16
+    x-retention: 30d
+    x-key: tenant_id + ":" + export_job_id
+    x-dlq-address: exports.completed.dlq.v1
+  auditEvidenceArchived:
+    address: audit.evidence.archived.v1
+    description: A tenant hash-chain manifest and Object-Lock WORM proof were committed atomically within the archive SLA.
+    messages:
+      auditEvidenceArchived:
+        $ref: "#/components/messages/AuditEvidenceArchived"
+    x-partitions: 16
+    x-retention: 90d
+    x-key: tenant_id + ":" + archive_job_id
+    x-fencing: current deployment epoch and async-enabled site are required immediately before WORM I/O
+    x-dlq-address: audit.evidence.archived.dlq.v1
+  mediaDmdTriggerReceived:
+    address: media.dmd_trigger_received.v1
+    description: An authenticated exact-profile DMD trigger, semantic receipt, parent intent and outbox were committed; no raw trigger or recipient is present.
+    messages:
+      mediaDmdTriggerReceived:
+        $ref: "#/components/messages/MediaDmdTriggerReceived"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + delivery_intent_id
+    x-fencing: payload ingestion_site_id and ingestion_epoch must hold current async ownership before state application
+    x-pii: forbidden
+    x-dlq-address: media.dmd_trigger_received.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaDeliveryIntentRequested:
+    address: media.delivery_intent_requested.v1
+    description: A PII-free durable parent delivery intent is ready for policy, route and fenced media orchestration.
+    messages:
+      mediaDeliveryIntentRequested:
+        $ref: "#/components/messages/MediaDeliveryIntentRequested"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + delivery_intent_id
+    x-fencing: payload site_id and deployment_epoch must be current before any SMS, DMD or media external effect
+    x-pii: forbidden
+    x-dlq-address: media.delivery_intent_requested.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaActionRequested:
+    address: media.action_requested.v1
+    description: A durable, token-only create-session action is ready for one fenced execution; an executing replay is reconciliation-required unknown.
+    messages:
+      mediaActionRequested:
+        $ref: "#/components/messages/MediaActionRequested"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + action_id
+    x-fencing: the consumer must verify current async ownership immediately before the external media effect
+    x-pii: forbidden
+    x-dlq-address: media.action_requested.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_action_completion_or_reconciliation_or_dlq
+  mediaActionCompleted:
+    address: media.action_completed.v1
+    description: The canonical durable create-session result was committed; this event is never final or billable CDR evidence.
+    messages:
+      mediaActionCompleted:
+        $ref: "#/components/messages/MediaActionCompleted"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + action_id
+    x-fencing: result projection is bound to the immutable origin site and epoch; reconciliation is explicit
+    x-pii: forbidden
+    x-dlq-address: media.action_completed.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaDeliveryComponentUpdated:
+    address: media.delivery_component_updated.v1
+    description: One independently idempotent SMS, media-session or playback component projection changed without implying CDR finality.
+    messages:
+      mediaDeliveryComponentUpdated:
+        $ref: "#/components/messages/MediaDeliveryComponentUpdated"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + delivery_intent_id
+    x-fencing: current deployment epoch and async-enabled site are required before applying a component transition
+    x-pii: forbidden
+    x-dlq-address: media.delivery_component_updated.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaDmdResultReceived:
+    address: media.dmd_result_received.v1
+    description: An authenticated exact-contract DMD result was normalized and persisted; it is not final or billable CDR evidence.
+    messages:
+      mediaDmdResultReceived:
+        $ref: "#/components/messages/MediaDmdResultReceived"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + delivery_intent_id
+    x-fencing: current deployment epoch and async-enabled site are required before result state application
+    x-pii: forbidden
+    x-dlq-address: media.dmd_result_received.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaDmdTriggerQuarantined:
+    address: media.dmd_trigger_quarantined.v1
+    description: An authenticated tenant/profile-bound DMD trigger was quarantined without creating another intent or external effect; pre-auth failures remain security audit only.
+    messages:
+      mediaDmdTriggerQuarantined:
+        $ref: "#/components/messages/MediaDmdTriggerQuarantined"
+    x-partitions: 16
+    x-retention: 90d
+    x-key: tenant_id + ":" + trigger_identity_token
+    x-fencing: only the current authenticated ingestion owner may publish tenant-scoped quarantine evidence
+    x-pii: forbidden
+    x-dlq-address: media.dmd_trigger_quarantined.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaCdrReceived:
+    address: media.cdr_received.v1
+    description: An authority-bound media CDR receipt and artifact hash were durably recorded with explicit provisional/final/correction semantics; this does not establish concrete Dialogic source authenticity or charging authority.
+    messages:
+      mediaCdrReceived:
+        $ref: "#/components/messages/MediaCdrReceived"
+    x-partitions: 32
+    x-retention: 90d
+    x-key: tenant_id + ":" + session_id
+    x-fencing: current deployment epoch and async-enabled site are required before CDR receipt projection or reporting reconciliation; charging requires separate billing authorization
+    x-pii: forbidden
+    x-dlq-address: media.cdr_received.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaAssetRegistered:
+    address: media.asset_registered.v1
+    description: A media asset passed the current clean-scan and policy checks in its registration transaction; this point-in-time event is not continuing access or playback authority.
+    messages:
+      mediaAssetRegistered:
+        $ref: "#/components/messages/MediaAssetRegistered"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + asset_id
+    x-fencing: payload site_id and deployment_epoch identify the registration owner; consumers reload current durable authority before access or external effects
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.asset_registered.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaAssetRetired:
+    address: media.asset_retired.v1
+    description: A media asset retirement committed after retention, legal-hold and active-grant checks.
+    messages:
+      mediaAssetRetired:
+        $ref: "#/components/messages/MediaAssetRetired"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + asset_id
+    x-fencing: payload site_id and deployment_epoch identify the fenced retirement writer
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.asset_retired.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaAssetGrantIssued:
+    address: media.asset_grant_issued.v1
+    description: A one-use purpose-bound asset grant was durably issued; the event contains no raw token, digest or URL and is never access authority.
+    messages:
+      mediaAssetGrantIssued:
+        $ref: "#/components/messages/MediaAssetGrantIssued"
+    x-partitions: 32
+    x-retention: 7d
+    x-key: tenant_id + ":" + grant_id
+    x-fencing: payload site_id and deployment_epoch identify the fenced issuer; redemption reloads current durable grant and asset authority
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.asset_grant_issued.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaAssetGrantRevoked:
+    address: media.asset_grant_revoked.v1
+    description: A purpose-bound asset grant was durably revoked without disclosing token material.
+    messages:
+      mediaAssetGrantRevoked:
+        $ref: "#/components/messages/MediaAssetGrantRevoked"
+    x-partitions: 32
+    x-retention: 7d
+    x-key: tenant_id + ":" + grant_id
+    x-fencing: payload site_id and deployment_epoch identify the fenced revocation writer; broker delivery is not revocation authority
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.asset_grant_revoked.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaAssetAccessed:
+    address: media.asset_accessed.v1
+    description: A one-use grant was atomically redeemed after current asset and grant authority checks, without token, URL or media bytes.
+    messages:
+      mediaAssetAccessed:
+        $ref: "#/components/messages/MediaAssetAccessed"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + access_id
+    x-fencing: payload site_id and deployment_epoch identify the fenced one-use redemption writer
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.asset_accessed.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaPlaybackRequested:
+    address: media.playback_requested.v1
+    description: A durable identifier-only playback action is ready for fenced orchestration; effect material remains in protected durable state.
+    messages:
+      mediaPlaybackRequested:
+        $ref: "#/components/messages/MediaPlaybackRequested"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + playback_action_id
+    x-fencing: the consumer reloads durable authority and verifies current async ownership immediately before creating an operation
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.playback_requested.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaPlaybackOperationRequested:
+    address: media.playback_operation_requested.v1
+    description: A durable identifier-only play, query or stop operation is ready for one fenced execution; an executing replay is reconciliation-required unknown.
+    messages:
+      mediaPlaybackOperationRequested:
+        $ref: "#/components/messages/MediaPlaybackOperationRequested"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + playback_action_id
+    x-fencing: the executor reloads and claims the durable operation, then rechecks current async ownership immediately before provider I/O
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.playback_operation_requested.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_operation_completion_or_reconciliation_or_dlq
+  mediaPlaybackOperationCompleted:
+    address: media.playback_operation_completed.v1
+    description: A durable play, query or stop operation result committed; successful play/start acceptance does not mean playback completed and is never CDR or billing evidence.
+    messages:
+      mediaPlaybackOperationCompleted:
+        $ref: "#/components/messages/MediaPlaybackOperationCompleted"
+    x-partitions: 32
+    x-retention: 30d
+    x-key: tenant_id + ":" + playback_action_id
+    x-fencing: payload site_id and deployment_epoch bind the result to its immutable operation execution owner; unknown remains reconciliation-required
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.playback_operation_completed.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+  mediaPlaybackEventReceived:
+    address: media.playback_event_received.v1
+    description: An authority-bound normalized playback event was durably applied; it does not establish concrete Dialogic source authenticity, CDR finality or charging authority.
+    messages:
+      mediaPlaybackEventReceived:
+        $ref: "#/components/messages/MediaPlaybackEventReceived"
+    x-partitions: 32
+    x-retention: 90d
+    x-key: tenant_id + ":" + playback_action_id
+    x-fencing: payload site_id and deployment_epoch identify the current authenticated ingestion owner before state application
+    x-pii: forbidden
+    x-secrets: forbidden
+    x-dlq-address: media.playback_event_received.dlq.v1
+    x-producer-policy: transactional_outbox_only
+    x-consumer-commit-policy: after_durable_inbox_and_projection_or_dlq
+operations:
+  publishMessageAccepted:
+    action: send
+    channel:
+      $ref: "#/channels/messagesAccepted"
+    messages:
+      - $ref: "#/channels/messagesAccepted/messages/messageAccepted"
+    description: Transactional outbox relay publishes; direct domain publishing is forbidden.
+  consumeMessageAccepted:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesAccepted"
+    messages:
+      - $ref: "#/channels/messagesAccepted/messages/messageAccepted"
+    description: Compliance worker records inbox dedupe before side effects.
+  consumeMessageCleared:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesCleared"
+    messages:
+      - $ref: "#/channels/messagesCleared/messages/messageCleared"
+    description: Quote worker records inbox dedupe before side effects.
+  consumeMessageQuoted:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesQuoted"
+    messages:
+      - $ref: "#/channels/messagesQuoted/messages/messageQuoted"
+    description: Billing worker records inbox dedupe before creating a hold.
+  consumeMessageFunded:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesFunded"
+    messages:
+      - $ref: "#/channels/messagesFunded/messages/messageFunded"
+    description: Routing worker repeats dispatch-time hard compliance checks.
+  consumeMessageDispatch:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesDispatch"
+    messages:
+      - $ref: "#/channels/messagesDispatch/messages/messageDispatch"
+    description: Provider gateway verifies current deployment_epoch before the external side effect.
+  consumeOtpDispatch:
+    action: receive
+    channel:
+      $ref: "#/channels/messagesPriorityOtp"
+    messages:
+      - $ref: "#/channels/messagesPriorityOtp/messages/messageDispatch"
+    description: Provider gateway uses reserved capacity and the OTP duplicate policy.
+  consumeDelivery:
+    action: receive
+    channel:
+      $ref: "#/channels/deliveriesReceived"
+    messages:
+      - $ref: "#/channels/deliveriesReceived/messages/deliveryReceived"
+    description: Provider ingress has already normalized and atomically applied DLR state plus exact hold capture/release; consumers build idempotent projections only.
+  consumeInbound:
+    action: receive
+    channel:
+      $ref: "#/channels/inboundReceived"
+    messages:
+      - $ref: "#/channels/inboundReceived/messages/inboundReceived"
+    description: Provider ingress has already persisted encrypted MO evidence, applied local RET, and created tenant-scoped delivery eligibility atomically; consumers synchronize external projections idempotently.
+  publishProviderIngestQuarantined:
+    action: send
+    channel:
+      $ref: "#/channels/providerIngestQuarantined"
+    messages:
+      - $ref: "#/channels/providerIngestQuarantined/messages/providerIngestQuarantined"
+    description: Transactional outbox relay publishes only after the immutable tenant-scoped quarantine and its exact encrypted ingress evidence commit atomically.
+  consumeProviderIngestQuarantined:
+    action: receive
+    channel:
+      $ref: "#/channels/providerIngestQuarantined"
+    messages:
+      - $ref: "#/channels/providerIngestQuarantined/messages/providerIngestQuarantined"
+    description: Operator and reconciliation consumers persist inbox dedupe and resolve all sensitive evidence through tenant-authorized database references; the notification alone never authorizes replay or an external effect.
+  consumeConsentChange:
+    action: receive
+    channel:
+      $ref: "#/channels/consentsChanged"
+    messages:
+      - $ref: "#/channels/consentsChanged/messages/consentChanged"
+    description: Campaign and webhook projections consume idempotently.
+  consumeAuditEvent:
+    action: receive
+    channel:
+      $ref: "#/channels/auditEvents"
+    messages:
+      - $ref: "#/channels/auditEvents/messages/auditEvent"
+    description: Archive worker builds hash-linked WORM evidence batches.
+  consumeWebhookPending:
+    action: receive
+    channel:
+      $ref: "#/channels/webhooksPending"
+    messages:
+      - $ref: "#/channels/webhooksPending/messages/webhookPending"
+    description: Fixed pipeline-webhook-v1 consumer claims by stable broker ID and envelope hash, checks tenant endpoint ownership and current epoch fencing, then manually commits only after durable success/retry/DLQ settlement.
+  publishCampaignRunRequested:
+    action: send
+    channel:
+      $ref: "#/channels/campaignRunsRequested"
+    messages:
+      - $ref: "#/channels/campaignRunsRequested/messages/campaignRunRequested"
+    description: Transactional outbox relay publishes the scheduler's PII-free run request; direct publishing is forbidden.
+  consumeCampaignRunRequested:
+    action: receive
+    channel:
+      $ref: "#/channels/campaignRunsRequested"
+    messages:
+      - $ref: "#/channels/campaignRunsRequested/messages/campaignRunRequested"
+    description: Campaign reservation workers must persist inbox dedupe and re-check the site/epoch claim before recipient work.
+  publishCampaignSnapshotExpansionCompleted:
+    action: send
+    channel:
+      $ref: "#/channels/campaignSnapshotExpansionsCompleted"
+    messages:
+      - $ref: "#/channels/campaignSnapshotExpansionsCompleted/messages/campaignSnapshotExpansionCompleted"
+    description: Transactional outbox relay publishes only after the recipient snapshot header, all canonical items, manifest counts, and expansion terminal state commit atomically.
+  publishExportCompleted:
+    action: send
+    channel:
+      $ref: "#/channels/exportsCompleted"
+    messages:
+      - $ref: "#/channels/exportsCompleted/messages/exportCompleted"
+    description: Transactional outbox relay publishes only after snapshot, projection receipt, object metadata and terminal export state commit.
+  publishAuditEvidenceArchived:
+    action: send
+    channel:
+      $ref: "#/channels/auditEvidenceArchived"
+    messages:
+      - $ref: "#/channels/auditEvidenceArchived/messages/auditEvidenceArchived"
+    description: Transactional outbox relay publishes only after hash-chain, WORM proof and evidence manifest commit.
+  publishMediaDmdTriggerReceived:
+    action: send
+    channel:
+      $ref: "#/channels/mediaDmdTriggerReceived"
+    messages:
+      - $ref: "#/channels/mediaDmdTriggerReceived/messages/mediaDmdTriggerReceived"
+    description: Transactional outbox relay publishes only after authenticated trigger receipt, parent intent, dedupe identity and semantic hash commit atomically.
+  consumeMediaDmdTriggerReceived:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaDmdTriggerReceived"
+    messages:
+      - $ref: "#/channels/mediaDmdTriggerReceived/messages/mediaDmdTriggerReceived"
+    description: Projection consumers persist inbox dedupe and verify profile snapshot plus current async ownership before applying state.
+  publishMediaDeliveryIntentRequested:
+    action: send
+    channel:
+      $ref: "#/channels/mediaDeliveryIntentRequested"
+    messages:
+      - $ref: "#/channels/mediaDeliveryIntentRequested/messages/mediaDeliveryIntentRequested"
+    description: Transactional outbox relay publishes the server-owned-reference-only parent intent after its initial component commits.
+  consumeMediaDeliveryIntentRequested:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaDeliveryIntentRequested"
+    messages:
+      - $ref: "#/channels/mediaDeliveryIntentRequested/messages/mediaDeliveryIntentRequested"
+    description: Orchestrator persists inbox dedupe, fetches recipient and opaque endpoint tokens from the durable record, then rechecks policy, capacity, license, health and epoch before external I/O.
+  publishMediaActionRequested:
+    action: send
+    channel:
+      $ref: "#/channels/mediaActionRequested"
+    messages:
+      - $ref: "#/channels/mediaActionRequested/messages/mediaActionRequested"
+    description: Transactional outbox relay publishes only after trigger selectors, receipt, intent, token-only work and action identity commit atomically.
+  consumeMediaActionRequested:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaActionRequested"
+    messages:
+      - $ref: "#/channels/mediaActionRequested/messages/mediaActionRequested"
+    description: Executor commits the action claim before provider I/O; completed replay is returned and in-flight replay becomes unknown without a second effect.
+  publishMediaActionCompleted:
+    action: send
+    channel:
+      $ref: "#/channels/mediaActionCompleted"
+    messages:
+      - $ref: "#/channels/mediaActionCompleted/messages/mediaActionCompleted"
+    description: Transactional outbox relay publishes exactly one canonical action result after result, parent state and reconciliation state commit.
+  consumeMediaActionCompleted:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaActionCompleted"
+    messages:
+      - $ref: "#/channels/mediaActionCompleted/messages/mediaActionCompleted"
+    description: Projection consumers persist inbox dedupe and keep action outcome separate from authority-bound media CDR finality claims and billing decisions.
+  publishMediaDeliveryComponentUpdated:
+    action: send
+    channel:
+      $ref: "#/channels/mediaDeliveryComponentUpdated"
+    messages:
+      - $ref: "#/channels/mediaDeliveryComponentUpdated/messages/mediaDeliveryComponentUpdated"
+    description: Transactional outbox relay publishes one versioned component transition after its durable state commit.
+  consumeMediaDeliveryComponentUpdated:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaDeliveryComponentUpdated"
+    messages:
+      - $ref: "#/channels/mediaDeliveryComponentUpdated/messages/mediaDeliveryComponentUpdated"
+    description: Intent and reporting projections apply monotonically by component state_version and keep CDR finality independent.
+  publishMediaDmdResultReceived:
+    action: send
+    channel:
+      $ref: "#/channels/mediaDmdResultReceived"
+    messages:
+      - $ref: "#/channels/mediaDmdResultReceived/messages/mediaDmdResultReceived"
+    description: Transactional outbox relay publishes only after authenticated exact-contract result receipt and semantic dedupe commit.
+  consumeMediaDmdResultReceived:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaDmdResultReceived"
+    messages:
+      - $ref: "#/channels/mediaDmdResultReceived/messages/mediaDmdResultReceived"
+    description: Projection consumers persist inbox dedupe; DMD result status never creates or finalizes a financial CDR.
+  publishMediaDmdTriggerQuarantined:
+    action: send
+    channel:
+      $ref: "#/channels/mediaDmdTriggerQuarantined"
+    messages:
+      - $ref: "#/channels/mediaDmdTriggerQuarantined/messages/mediaDmdTriggerQuarantined"
+    description: Transactional outbox relay publishes tenant-scoped quarantine evidence only after authentication and without creating another delivery effect.
+  consumeMediaDmdTriggerQuarantined:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaDmdTriggerQuarantined"
+    messages:
+      - $ref: "#/channels/mediaDmdTriggerQuarantined/messages/mediaDmdTriggerQuarantined"
+    description: Security and operator projections persist inbox dedupe and expose only tokens, hashes and safe reason codes.
+  publishMediaCdrReceived:
+    action: send
+    channel:
+      $ref: "#/channels/mediaCdrReceived"
+    messages:
+      - $ref: "#/channels/mediaCdrReceived/messages/mediaCdrReceived"
+    description: Transactional outbox relay publishes only after the authority-bound CDR receipt, source artifact hash and explicit finality claim commit; publication does not establish concrete Dialogic source authenticity.
+  consumeMediaCdrReceived:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaCdrReceived"
+    messages:
+      - $ref: "#/channels/mediaCdrReceived/messages/mediaCdrReceived"
+    description: Billing and reporting persist inbox dedupe and fetch the authority-bound durable record; neither the event nor the referenced record alone authorizes charging or establishes concrete Dialogic source authenticity. Corrections must resolve a prior distinct final/correction record in the same deployment, tenant, delivery intent, session, attempt and provider, with self-links, cycles and cross-scope links rejected transactionally.
+  publishMediaAssetRegistered:
+    action: send
+    channel:
+      $ref: "#/channels/mediaAssetRegistered"
+    messages:
+      - $ref: "#/channels/mediaAssetRegistered/messages/mediaAssetRegistered"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaAssetRegistered:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaAssetRegistered"
+    messages:
+      - $ref: "#/channels/mediaAssetRegistered/messages/mediaAssetRegistered"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaAssetRetired:
+    action: send
+    channel:
+      $ref: "#/channels/mediaAssetRetired"
+    messages:
+      - $ref: "#/channels/mediaAssetRetired/messages/mediaAssetRetired"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaAssetRetired:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaAssetRetired"
+    messages:
+      - $ref: "#/channels/mediaAssetRetired/messages/mediaAssetRetired"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaAssetGrantIssued:
+    action: send
+    channel:
+      $ref: "#/channels/mediaAssetGrantIssued"
+    messages:
+      - $ref: "#/channels/mediaAssetGrantIssued/messages/mediaAssetGrantIssued"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaAssetGrantIssued:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaAssetGrantIssued"
+    messages:
+      - $ref: "#/channels/mediaAssetGrantIssued/messages/mediaAssetGrantIssued"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaAssetGrantRevoked:
+    action: send
+    channel:
+      $ref: "#/channels/mediaAssetGrantRevoked"
+    messages:
+      - $ref: "#/channels/mediaAssetGrantRevoked/messages/mediaAssetGrantRevoked"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaAssetGrantRevoked:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaAssetGrantRevoked"
+    messages:
+      - $ref: "#/channels/mediaAssetGrantRevoked/messages/mediaAssetGrantRevoked"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaAssetAccessed:
+    action: send
+    channel:
+      $ref: "#/channels/mediaAssetAccessed"
+    messages:
+      - $ref: "#/channels/mediaAssetAccessed/messages/mediaAssetAccessed"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaAssetAccessed:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaAssetAccessed"
+    messages:
+      - $ref: "#/channels/mediaAssetAccessed/messages/mediaAssetAccessed"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaPlaybackRequested:
+    action: send
+    channel:
+      $ref: "#/channels/mediaPlaybackRequested"
+    messages:
+      - $ref: "#/channels/mediaPlaybackRequested/messages/mediaPlaybackRequested"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaPlaybackRequested:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaPlaybackRequested"
+    messages:
+      - $ref: "#/channels/mediaPlaybackRequested/messages/mediaPlaybackRequested"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaPlaybackOperationRequested:
+    action: send
+    channel:
+      $ref: "#/channels/mediaPlaybackOperationRequested"
+    messages:
+      - $ref: "#/channels/mediaPlaybackOperationRequested/messages/mediaPlaybackOperationRequested"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaPlaybackOperationRequested:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaPlaybackOperationRequested"
+    messages:
+      - $ref: "#/channels/mediaPlaybackOperationRequested/messages/mediaPlaybackOperationRequested"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaPlaybackOperationCompleted:
+    action: send
+    channel:
+      $ref: "#/channels/mediaPlaybackOperationCompleted"
+    messages:
+      - $ref: "#/channels/mediaPlaybackOperationCompleted/messages/mediaPlaybackOperationCompleted"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaPlaybackOperationCompleted:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaPlaybackOperationCompleted"
+    messages:
+      - $ref: "#/channels/mediaPlaybackOperationCompleted/messages/mediaPlaybackOperationCompleted"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+  publishMediaPlaybackEventReceived:
+    action: send
+    channel:
+      $ref: "#/channels/mediaPlaybackEventReceived"
+    messages:
+      - $ref: "#/channels/mediaPlaybackEventReceived/messages/mediaPlaybackEventReceived"
+    description: Transactional outbox relay publishes only after the exact durable media state transition commits.
+  consumeMediaPlaybackEventReceived:
+    action: receive
+    channel:
+      $ref: "#/channels/mediaPlaybackEventReceived"
+    messages:
+      - $ref: "#/channels/mediaPlaybackEventReceived/messages/mediaPlaybackEventReceived"
+    description: Consumers persist inbox dedupe and reload durable authority before any projection or external effect.
+components:
+  messages:
+    MessageAccepted:
+      name: message.accepted.v1
+      title: Message accepted
+      contentType: application/json
+      payload:
+        $ref: "../events/message.accepted.v1.schema.json"
+    MessageCleared:
+      name: message.cleared.v1
+      title: Message compliance-cleared
+      contentType: application/json
+      payload:
+        $ref: "../events/message.cleared.v1.schema.json"
+    MessageQuoted:
+      name: message.quoted.v1
+      title: Message quoted
+      contentType: application/json
+      payload:
+        $ref: "../events/message.quoted.v1.schema.json"
+    MessageFunded:
+      name: message.funded.v1
+      title: Message funded
+      contentType: application/json
+      payload:
+        $ref: "../events/message.funded.v1.schema.json"
+    MessageDispatch:
+      name: message.dispatch.v1
+      title: Message dispatch ready
+      contentType: application/json
+      payload:
+        $ref: "../events/message.dispatch.v1.schema.json"
+    DeliveryReceived:
+      name: delivery.received.v1
+      title: Delivery report received
+      contentType: application/json
+      payload:
+        $ref: "../events/delivery.received.v1.schema.json"
+    InboundReceived:
+      name: inbound.received.v1
+      title: Inbound message received
+      contentType: application/json
+      payload:
+        $ref: "../events/inbound.received.v1.schema.json"
+    ProviderIngestQuarantined:
+      name: provider.ingest_quarantined.v1
+      title: Provider ingress quarantined
+      contentType: application/json
+      payload:
+        $ref: "../events/provider.ingest_quarantined.v1.schema.json"
+    ConsentChanged:
+      name: consent.changed.v1
+      title: Consent changed
+      contentType: application/json
+      payload:
+        $ref: "../events/consent.changed.v1.schema.json"
+    AuditEvent:
+      name: audit.event.v1
+      title: Audit event
+      contentType: application/json
+      payload:
+        $ref: "../events/audit.event.v1.schema.json"
+    WebhookPending:
+      name: webhook.pending.v1
+      title: Customer webhook pending
+      contentType: application/json
+      payload:
+        $ref: "../events/webhook.pending.v1.schema.json"
+    CampaignRunRequested:
+      name: campaign.run.requested.v1
+      title: Campaign run requested
+      contentType: application/json
+      payload:
+        $ref: "../events/campaign.run.requested.v1.schema.json"
+    CampaignSnapshotExpansionCompleted:
+      name: campaign.snapshot_expansion_completed.v1
+      title: Campaign snapshot expansion completed
+      contentType: application/json
+      payload:
+        $ref: "../events/campaign.snapshot_expansion_completed.v1.schema.json"
+    ExportCompleted:
+      name: reporting.export_completed.v1
+      title: Report export completed
+      contentType: application/json
+      payload:
+        $ref: "../events/reporting.export_completed.v1.schema.json"
+    AuditEvidenceArchived:
+      name: audit.evidence_archived.v1
+      title: Audit evidence archived
+      contentType: application/json
+      payload:
+        $ref: "../events/audit.evidence_archived.v1.schema.json"
+    MediaDmdTriggerReceived:
+      name: media.dmd_trigger_received.v1
+      title: Authenticated DMD trigger received
+      contentType: application/json
+      payload:
+        $ref: "../events/media.dmd_trigger_received.v1.schema.json"
+    MediaDeliveryIntentRequested:
+      name: media.delivery_intent_requested.v1
+      title: Media delivery intent requested
+      contentType: application/json
+      payload:
+        $ref: "../events/media.delivery_intent_requested.v1.schema.json"
+    MediaActionRequested:
+      name: media.action_requested.v1
+      title: Durable media action requested
+      contentType: application/json
+      payload:
+        $ref: "../events/media.action_requested.v1.schema.json"
+    MediaActionCompleted:
+      name: media.action_completed.v1
+      title: Durable media action completed
+      contentType: application/json
+      payload:
+        $ref: "../events/media.action_completed.v1.schema.json"
+    MediaDeliveryComponentUpdated:
+      name: media.delivery_component_updated.v1
+      title: Delivery component updated
+      contentType: application/json
+      payload:
+        $ref: "../events/media.delivery_component_updated.v1.schema.json"
+    MediaDmdResultReceived:
+      name: media.dmd_result_received.v1
+      title: Authenticated DMD result received
+      contentType: application/json
+      payload:
+        $ref: "../events/media.dmd_result_received.v1.schema.json"
+    MediaDmdTriggerQuarantined:
+      name: media.dmd_trigger_quarantined.v1
+      title: DMD trigger quarantined
+      contentType: application/json
+      payload:
+        $ref: "../events/media.dmd_trigger_quarantined.v1.schema.json"
+    MediaCdrReceived:
+      name: media.cdr_received.v1
+      title: Authority-bound media CDR received
+      contentType: application/json
+      payload:
+        $ref: "../events/media.cdr_received.v1.schema.json"
+    MediaAssetRegistered:
+      name: media.asset_registered.v1
+      title: Media asset registered
+      contentType: application/json
+      payload:
+        $ref: "../events/media.asset_registered.v1.schema.json"
+    MediaAssetRetired:
+      name: media.asset_retired.v1
+      title: Media asset retired
+      contentType: application/json
+      payload:
+        $ref: "../events/media.asset_retired.v1.schema.json"
+    MediaAssetGrantIssued:
+      name: media.asset_grant_issued.v1
+      title: Media asset grant issued
+      contentType: application/json
+      payload:
+        $ref: "../events/media.asset_grant_issued.v1.schema.json"
+    MediaAssetGrantRevoked:
+      name: media.asset_grant_revoked.v1
+      title: Media asset grant revoked
+      contentType: application/json
+      payload:
+        $ref: "../events/media.asset_grant_revoked.v1.schema.json"
+    MediaAssetAccessed:
+      name: media.asset_accessed.v1
+      title: Media asset accessed
+      contentType: application/json
+      payload:
+        $ref: "../events/media.asset_accessed.v1.schema.json"
+    MediaPlaybackRequested:
+      name: media.playback_requested.v1
+      title: Media playback requested
+      contentType: application/json
+      payload:
+        $ref: "../events/media.playback_requested.v1.schema.json"
+    MediaPlaybackOperationRequested:
+      name: media.playback_operation_requested.v1
+      title: Media playback operation requested
+      contentType: application/json
+      payload:
+        $ref: "../events/media.playback_operation_requested.v1.schema.json"
+    MediaPlaybackOperationCompleted:
+      name: media.playback_operation_completed.v1
+      title: Media playback operation completed
+      contentType: application/json
+      payload:
+        $ref: "../events/media.playback_operation_completed.v1.schema.json"
+    MediaPlaybackEventReceived:
+      name: media.playback_event_received.v1
+      title: Media playback event received
+      contentType: application/json
+      payload:
+        $ref: "../events/media.playback_event_received.v1.schema.json"
+x-compatibility-policy:
+  v1: backward-compatible-additive-only
+  breaking-change: new-major-topic
+x-consumer-rules:
+  dedupe: persistent-consumer-inbox-before-side-effects
+  offset-commit: after-domain-transaction
+  pii-in-topic-key: forbidden
+  pii-in-envelope: forbidden
+  redis-as-source-of-truth: forbidden
+

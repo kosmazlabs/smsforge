@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/message.dispatch.v1.schema.json",
+  "title": "message.dispatch v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "message.dispatch" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "message_id",
+            "attempt_id",
+            "attempt_number",
+            "route_id",
+            "provider_id",
+            "message_class",
+            "duplicate_policy",
+            "request_hash",
+            "deployment_epoch",
+            "ready_at"
+          ],
+          "properties": {
+            "message_id": { "type": "string", "format": "uuid" },
+            "attempt_id": { "type": "string", "format": "uuid" },
+            "attempt_number": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "route_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "provider_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "message_class": {
+              "enum": ["otp", "transactional", "commercial"]
+            },
+            "duplicate_policy": {
+              "enum": ["prefer_no_duplicate", "prefer_delivery"]
+            },
+            "request_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "deployment_epoch": { "type": "integer", "minimum": 1 },
+            "ready_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

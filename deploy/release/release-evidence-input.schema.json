@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/release-evidence-input.json",
+  "title": "SMS platform release evidence inventory input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "release_version", "images", "evidence"],
+  "properties": {
+    "format_version": {"const": 1},
+    "release_version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+:-]{0,127}$"},
+    "images": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "repository", "manifest_digest", "platforms"],
+        "properties": {
+          "name": {
+            "enum": [
+              "control-api",
+              "integration-gateway",
+              "media-gateway",
+              "message-api",
+              "pipeline-worker",
+              "provider-gateway",
+              "smpp-server",
+              "web"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Lowercase OCI repository only: no scheme, tag, digest, query or fragment; registry ports are allowed.",
+            "pattern": "^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*:[1-9][0-9]{0,4}/)?[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)*$"
+          },
+          "manifest_digest": {"$ref": "#/$defs/digest"},
+          "platforms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["amd64", "arm64"],
+            "properties": {
+              "amd64": {"$ref": "#/$defs/platform"},
+              "arm64": {"$ref": "#/$defs/platform"}
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "path"],
+        "properties": {
+          "name": {"$ref": "#/$defs/name"},
+          "kind": {"$ref": "#/$defs/name"},
+          "path": {"$ref": "#/$defs/path"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,255}$"},
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"pattern": "(^/|(^|/)\\.\\.?(/|$)|\\\\)"}
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "sbom"],
+      "properties": {
+        "digest": {"$ref": "#/$defs/digest"},
+        "sbom": {"$ref": "#/$defs/path"}
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  admin off
+  auto_https off
+}
+
+http://app.sms.localhost:8080 {
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+  }
+
+  # Keep browser authentication and BFF traffic same-origin. The access token
+  # exists only for the immediate exchange; the application receives an
+  # HttpOnly host cookie from control-api.
+  handle /auth/v1/* {
+    reverse_proxy api-gw:8000
+  }
+
+  handle /v1/messages* {
+    reverse_proxy message-api:8082
+  }
+
+  handle /v1/* {
+    reverse_proxy control-api:8081
+  }
+
+  reverse_proxy web:8080
+}
+
+http://api.sms.localhost:8080 {
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+  }
+
+  handle /v1/messages* {
+    reverse_proxy message-api:8082
+  }
+
+  handle /v1/* {
+    reverse_proxy control-api:8081
+  }
+
+  handle /_health/control/live {
+    rewrite * /health/live
+    reverse_proxy control-api:8081
+  }
+
+  handle /_health/control/ready {
+    rewrite * /health/ready
+    reverse_proxy control-api:8081
+  }
+
+  handle {
+    reverse_proxy api-gw:8000
+  }
+}
+
+http://studio.sms.localhost:8080 {
+  reverse_proxy studio:3000
+}
+
+http://mail.sms.localhost:8080 {
+  reverse_proxy mailpit:8025
+}
+
+http://grafana.sms.localhost:8080 {
+  reverse_proxy grafana:3000
+}

@@ -1,0 +1,91 @@
+diff --git a/vendor/github.com/twmb/franz-go/pkg/kgo/source.go b/vendor/github.com/twmb/franz-go/pkg/kgo/source.go
+--- a/vendor/github.com/twmb/franz-go/pkg/kgo/source.go
++++ b/vendor/github.com/twmb/franz-go/pkg/kgo/source.go
+@@ -1819,6 +1819,56 @@ func readRawRecordsInto(rs []kmsg.Record, in []byte) ([]kmsg.Record, int) {
+ 	return rs, nheaders
+ }
+ 
++// preflightRawRecords validates an uncompressed record set without allocating
++// record or header slices. A codec-none batch is broker-controlled input, and
++// its declared count must not be used to size slices until the exact framing
++// has been scanned. This intentionally mirrors kmsg.Record's wire fields.
++func preflightRawRecords(in []byte) (int, error) {
++	var framed int
++	for len(in) > 0 {
++		length, used := kbin.Varint(in)
++		if used <= 0 || length < 0 {
++			return 0, fmt.Errorf("invalid record length")
++		}
++		total := int64(used) + int64(length)
++		if total > int64(len(in)) {
++			return 0, fmt.Errorf("invalid record length")
++		}
++		if err := preflightRawRecordBody(in[used:int(total)]); err != nil {
++			return 0, err
++		}
++		framed++
++		in = in[int(total):]
++	}
++	return framed, nil
++}
++
++func preflightRawRecordBody(body []byte) error {
++	reader := kbin.Reader{Src: body}
++	reader.Int8()        // attributes
++	reader.Varlong()     // timestamp delta
++	reader.Varint()      // offset delta
++	reader.VarintBytes() // nullable key
++	reader.VarintBytes() // nullable value
++	headerCount := reader.Varint()
++	// Every header needs at least a key-length and a value-length byte. Check
++	// this before looping so a hostile count cannot create a CPU amplifier.
++	if !reader.Ok() || headerCount < 0 || int64(headerCount)*2 > int64(len(reader.Src)) {
++		return fmt.Errorf("invalid record header count")
++	}
++	for index := int32(0); index < headerCount; index++ {
++		reader.VarintBytes() // key
++		reader.VarintBytes() // nullable value
++		if !reader.Ok() {
++			return fmt.Errorf("invalid record header framing")
++		}
++	}
++	if len(reader.Src) != 0 {
++		return fmt.Errorf("record length does not match framed fields")
++	}
++	return nil
++}
++
+ func (o *ProcessFetchPartitionOpts) processRecordBatch(
+ 	fp *FetchPartition,
+ 	batch *kmsg.RecordBatch,
+@@ -1841,7 +1891,8 @@ func (o *ProcessFetchPartitionOpts) processRecordBatch(
+ 
+ 	rawRecords := batch.Records
+ 	var decompressBytes []byte
+-	if compression := CompressionCodecType(batch.Attributes & 0x0007); compression != 0 {
++	compression := CompressionCodecType(batch.Attributes & 0x0007)
++	if compression != 0 {
+ 		var err error
+ 		if rawRecords, err = decompressor.Decompress(rawRecords, compression); err != nil {
+ 			fp.Err = &errDecompress{err}
+@@ -1882,6 +1933,20 @@ func (o *ProcessFetchPartitionOpts) processRecordBatch(
+ 		fp.Err = fmt.Errorf("invalid record batch: negative record count %d", numRecords)
+ 		return 0, 0
+ 	}
++	if compression == CodecNone {
++		framedRecords, err := preflightRawRecords(rawRecords)
++		if err != nil {
++			fp.Err = fmt.Errorf("invalid record batch: %w", err)
++			return 0, uncompressedBytes
++		}
++		if framedRecords != numRecords {
++			fp.Err = fmt.Errorf(
++				"invalid record batch: declared record count %d does not match framed count %d",
++				numRecords, framedRecords,
++			)
++			return 0, uncompressedBytes
++		}
++	}
+ 	if numRecords > len(rawRecords) {
+ 		// A batch claiming records with ZERO record bytes deserves a
+ 		// special word: the clamp below would make it decode zero

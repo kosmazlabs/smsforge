@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "incident_id": "REPLACE-INCIDENT-ID",
+  "deployment_id": "REPLACE-DEPLOYMENT-ID",
+  "source_site": "production-primary",
+  "target_site": "production-dr",
+  "snapshot_id": "REPLACE-SNAPSHOT-ID",
+  "data_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "object_lock_verified": false,
+  "encryption_key_evidence_ref": "REPLACE-IMMUTABLE-KEY-EVIDENCE-REF",
+  "created_at": "1970-01-01T00:00:00Z"
+}

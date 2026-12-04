@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-runtime-manifest-v2.schema.json",
+  "title": "Dialogic customer authority runtime manifest v2",
+  "description": "Signed, immutable runtime-v2 authority input for a future fail-closed verifier. It is intentionally distinct from dialogic-customer-authority-manifest-v1, which remains a historical/offline discovery contract. Validating this schema does not verify its signature, authorize runtime effects, prove live Dialogic behavior or constitute customer acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unsigned_envelope", "signature"],
+  "properties": {
+    "unsigned_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "format_version",
+        "manifest_id",
+        "manifest_version",
+        "manifest_revision",
+        "customer_id",
+        "deployment_id",
+        "site_id",
+        "deployment_epoch",
+        "environment",
+        "authority_snapshot_id",
+        "authority_sequence",
+        "nonce",
+        "validity",
+        "runtime_binding_digest_profile",
+        "runtime_binding_sha256",
+        "runtime_binding",
+        "secret_and_payload_policy",
+        "signing"
+      ],
+      "properties": {
+        "schema": {"const": "sms.dialogic.customer-authority-runtime-manifest.v2"},
+        "format_version": {"const": 2},
+        "manifest_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "manifest_version": {"const": 2},
+        "manifest_revision": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "customer_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "deployment_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "site_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+        },
+        "deployment_epoch": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "environment": {"const": "production"},
+        "authority_snapshot_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "authority_sequence": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "nonce": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/nonce"
+        },
+        "validity": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/manifestValidity"
+        },
+        "runtime_binding_digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "runtime_binding_sha256": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256",
+          "description": "SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete runtime_binding member. A runtime must recompute it before comparison or authorization."
+        },
+        "runtime_binding": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/runtimeBinding"
+        },
+        "secret_and_payload_policy": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/secretAndPayloadPolicy"
+        },
+        "signing": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/signingProfile"
+        }
+      },
+      "allOf": [
+        {
+          "description": "A runtime verifier must require equality among top-level deployment_id/site_id/deployment_epoch/environment and runtime_binding.effect, and equality among the DMD and XMS authentication profile IDs. JSON Schema cannot express cross-object equality."
+        }
+      ]
+    },
+    "signature": {
+      "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/ed25519Signature"
+    }
+  }
+}

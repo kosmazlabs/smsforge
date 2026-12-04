@@ -1,0 +1,11 @@
+title = "SMS Platform secret scanning policy"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Deterministic contract indexes contain only generated SHA-256 source digests"
+paths = [
+  '''(^|/)apps/web/src/generated/contracts\.ts$''',
+  '''(^|/)internal/contracts/generated/contracts\.go$'''
+]

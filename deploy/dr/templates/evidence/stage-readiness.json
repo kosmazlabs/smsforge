@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "incident_id": "REPLACE-INCIDENT-ID",
+  "deployment_id": "REPLACE-DEPLOYMENT-ID",
+  "target_site": "production-dr",
+  "previous_stage": "standby",
+  "previous_stage_evidence_ref": "REPLACE-IMMUTABLE-PREVIOUS-STAGE-EVIDENCE",
+  "authorized_stage": "database",
+  "observed_at": "1970-01-01T00:00:00Z",
+  "checks": {
+    "database_promoted": false,
+    "object_storage_promoted": false,
+    "epoch_advanced": false,
+    "stale_epoch_rejected": false
+  }
+}

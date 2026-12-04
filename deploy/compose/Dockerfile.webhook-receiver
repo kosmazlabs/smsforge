@@ -1,0 +1,16 @@
+ARG GO_IMAGE=golang:1.26.7-bookworm
+FROM ${GO_IMAGE} AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY vendor ./vendor
+COPY internal ./internal
+COPY deploy/compose/webhook-receiver ./deploy/compose/webhook-receiver
+RUN CGO_ENABLED=0 GOOS=linux GOFLAGS=-mod=vendor \
+    go build -trimpath -ldflags="-s -w" -o /out/receiver ./deploy/compose/webhook-receiver
+
+FROM scratch
+COPY --from=build /out/receiver /app/receiver
+USER 65532:65532
+ENTRYPOINT ["/app/receiver"]
+CMD ["serve"]

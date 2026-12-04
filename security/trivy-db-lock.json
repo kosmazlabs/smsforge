@@ -1,0 +1,12 @@
+{
+  "schema": "sms-platform.trivy-db-lock.v1",
+  "trivy_image": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+  "db_schema": 2,
+  "db_bytes": 1332736000,
+  "db_sha256": "81fa5a3c02b6979490e15efba814f30a377681b95c8bb3b3c326a7d50a7cee46",
+  "metadata_bytes": 153,
+  "metadata_sha256": "5d6a38ee2034454ada1d493f88d0ea1c277a85ef2bb89f6a478fcc2fb96a53c3",
+  "updated_at": "2026-08-31T07:08:27.708070973Z",
+  "next_update": "2026-09-01T07:08:27.708070602Z",
+  "downloaded_at": "2026-08-31T13:56:32.511982906Z"
+}

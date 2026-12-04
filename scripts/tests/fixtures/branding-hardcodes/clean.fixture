@@ -1,0 +1,10 @@
+package clean
+
+type RuntimeConfig struct {
+    CompanyName  string
+    TenantID     string
+    PublicDomain string
+    SenderHeader string
+}
+
+const localContract = "https://api.sms.localhost/v1"

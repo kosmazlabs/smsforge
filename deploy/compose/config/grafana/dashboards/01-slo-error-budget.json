@@ -1,0 +1,7 @@
+{
+  "annotations":{"list":[]},"editable":false,"graphTooltip":1,"id":null,"links":[],"liveNow":false,
+  "panels":[
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"max":1,"min":0,"unit":"percentunit"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"1 - (sum(rate(sms_http_requests_total{status_class=\"5xx\"}[5m])) / clamp_min(sum(rate(sms_http_requests_total[5m])), 1))","legendFormat":"availability","range":true,"refId":"A"}],"title":"Message API availability","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"histogram_quantile(0.95, sum(rate(sms_http_request_duration_seconds_bucket[5m])) by (le,service))","legendFormat":"{{service}} p95","range":true,"refId":"A"}],"title":"API p95 latency","type":"timeseries"}
+  ],"refresh":"30s","schemaVersion":39,"tags":["sms-platform","slo"],"templating":{"list":[]},"time":{"from":"now-6h","to":"now"},"timezone":"browser","title":"01 SLO and Error Budget","uid":"sms-slo-error-budget","version":1
+}

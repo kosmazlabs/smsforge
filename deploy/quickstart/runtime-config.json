@@ -1,0 +1,6 @@
+{
+  "environment": "local",
+  "apiBaseUrl": "http://localhost:8080",
+  "supabaseUrl": "http://localhost:8080",
+  "supabasePublishableKey": "local-publishable-smsforge-quickstart"
+}

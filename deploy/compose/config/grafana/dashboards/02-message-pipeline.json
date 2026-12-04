@@ -1,0 +1,7 @@
+{
+  "annotations":{"list":[]},"editable":false,"graphTooltip":1,"id":null,"links":[],"liveNow":false,
+  "panels":[
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(rate(sms_segments_processed_total[5m])) by (stage)","legendFormat":"{{stage}}","range":true,"refId":"A"}],"title":"Segments per second by stage","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"short"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(increase(sms_event_dead_letter_total[5m])) by (consumer,failure_class)","legendFormat":"{{consumer}} {{failure_class}}","range":true,"refId":"A"}],"title":"Durable dead letters (5m)","type":"timeseries"}
+  ],"refresh":"15s","schemaVersion":39,"tags":["sms-platform","pipeline"],"templating":{"list":[]},"time":{"from":"now-3h","to":"now"},"timezone":"browser","title":"02 Message Pipeline","uid":"sms-message-pipeline","version":1
+}

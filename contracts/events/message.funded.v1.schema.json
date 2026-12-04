@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/message.funded.v1.schema.json",
+  "title": "message.funded v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "message.funded" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message_id", "hold_id", "amount", "currency", "funded_at"],
+          "properties": {
+            "message_id": { "type": "string", "format": "uuid" },
+            "hold_id": { "type": "string", "format": "uuid" },
+            "amount": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,6})?$" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "funded_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}

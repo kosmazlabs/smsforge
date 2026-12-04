@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.cdr_received.v1.schema.json",
+  "title": "media.cdr_received v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "media.cdr_received" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cdr_record_id",
+            "delivery_intent_id",
+            "session_id",
+            "attempt_id",
+            "profile_snapshot_id",
+            "provider_id",
+            "provider_record_identity_token",
+            "vendor_semantic_sha256",
+            "source_artifact_sha256",
+            "finality",
+            "correction_of",
+            "provider_occurred_at",
+            "received_at",
+            "authentication_evidence_id",
+            "cdr_evidence_id",
+            "ingestion_site_id",
+            "ingestion_epoch"
+          ],
+          "properties": {
+            "cdr_record_id": { "type": "string", "format": "uuid" },
+            "delivery_intent_id": { "type": "string", "format": "uuid" },
+            "session_id": { "type": "string", "format": "uuid" },
+            "attempt_id": { "type": "string", "format": "uuid" },
+            "profile_snapshot_id": { "type": "string", "format": "uuid" },
+            "provider_id": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            "provider_record_identity_token": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 128,
+              "pattern": "^tok_[A-Za-z0-9_-]{16,124}$"
+            },
+            "vendor_semantic_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source_artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "finality": {
+              "type": "string",
+              "enum": ["provisional", "final", "correction"]
+            },
+            "correction_of": {
+              "oneOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ]
+            },
+            "provider_occurred_at": { "type": "string", "format": "date-time" },
+            "received_at": { "type": "string", "format": "date-time" },
+            "authentication_evidence_id": { "type": "string", "format": "uuid" },
+            "cdr_evidence_id": { "type": "string", "format": "uuid" },
+            "ingestion_site_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{2,62}$"
+            },
+            "ingestion_epoch": { "type": "integer", "minimum": 1 }
+          },
+          "x-correction-invariants": [
+            "correction_of identifies a prior distinct durable CDR in the same deployment, tenant, delivery intent, session, attempt and provider",
+            "the referenced parent has finality final or correction before this event is published",
+            "self references, cycles, cross-tenant links and cross-session links are rejected transactionally",
+            "provider identity and immutable correction lineage are revalidated from the authority-bound durable record"
+          ],
+          "x-evidence-invariants": [
+            "authentication_evidence_id and cdr_evidence_id identify distinct evidence records",
+            "the authority-bound receipt does not establish concrete Dialogic source authenticity",
+            "the event and referenced durable record alone never authorize charging"
+          ],
+          "x-distinct-property-pairs": [
+            ["authentication_evidence_id", "cdr_evidence_id"]
+          ],
+          "allOf": [
+            {
+              "if": { "properties": { "finality": { "const": "correction" } } },
+              "then": { "properties": { "correction_of": { "type": "string", "format": "uuid" } } },
+              "else": { "properties": { "correction_of": { "type": "null" } } }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+

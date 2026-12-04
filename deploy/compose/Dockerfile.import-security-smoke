@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1.11
+
+ARG GO_IMAGE=golang:1.26.7-bookworm
+FROM ${GO_IMAGE} AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY vendor ./vendor
+COPY internal ./internal
+
+RUN --network=none CGO_ENABLED=0 go test -mod=vendor -tags=importsecuritysmoke -c -o /out/import-security-smoke ./internal/controlapi/runtime && printf '%s\n' 'root:x:0:0:root:/root:/sbin/nologin' 'app:x:65532:65532:app:/nonexistent:/sbin/nologin' > /out/passwd && printf '%s\n' 'root:x:0:' 'app:x:65532:' > /out/group
+
+FROM alpine:3.22.1
+
+ARG IMPORT_SECURITY_SMOKE_RUN=default
+LABEL sms.platform.import_security_smoke_run=${IMPORT_SECURITY_SMOKE_RUN}
+
+COPY --from=build /out/passwd /etc/passwd
+COPY --from=build /out/group /etc/group
+COPY --from=build --chown=65532:65532 /out/import-security-smoke /app/import-security-smoke
+
+USER 65532:65532
+WORKDIR /app
+ENTRYPOINT ["/app/import-security-smoke"]
+CMD ["-test.v", "-test.run", "^TestLocalImportSecuritySmoke$", "-test.timeout", "4m"]

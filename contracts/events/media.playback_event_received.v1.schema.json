@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/media.playback_event_received.v1.schema.json",
+  "title": "media.playback_event_received v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    { "properties": { "event_type": { "const": "media.playback_event_received" }, "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "playback_action_id", "operation_id", "event_type", "occurred_at", "authentication_evidence_id", "evidence_id", "site_id", "deployment_epoch"],
+      "properties": {
+        "event_id": { "type": "string", "format": "uuid" },
+        "playback_action_id": { "type": "string", "format": "uuid" },
+        "operation_id": { "oneOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }] },
+        "event_type": { "type": "string", "enum": ["playback_started", "playback_completed", "playback_failed"] },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "authentication_evidence_id": { "type": "string", "format": "uuid" },
+        "evidence_id": { "type": "string", "format": "uuid" },
+        "site_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,62}$" },
+        "deployment_epoch": { "type": "integer", "minimum": 1 }
+      },
+      "x-distinct-property-pairs": [["authentication_evidence_id", "evidence_id"]],
+      "x-evidence-invariants": ["authentication_evidence_id and evidence_id identify distinct durable evidence records", "the authority-bound normalized receipt does not establish concrete Dialogic source authenticity", "the event and referenced records never authorize charging and are not final or billable CDR evidence", "no raw vendor payload, SDP, RTP data, token, URL, object key or credential is allowed"]
+    } } }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/delivery.received.v1.schema.json",
+  "title": "delivery.received v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "delivery.received" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attempt_id",
+            "provider_id",
+            "provider_message_token",
+            "delivery_status",
+            "provider_occurred_at",
+            "received_at"
+          ],
+          "properties": {
+            "attempt_id": { "type": "string", "format": "uuid" },
+            "provider_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            },
+            "provider_message_token": { "type": "string", "minLength": 16, "maxLength": 256 },
+            "delivery_status": {
+              "enum": ["delivered", "undelivered", "expired", "rejected", "unknown"]
+            },
+            "canonical_error": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "PERMANENT_INVALID_DESTINATION",
+                    "PERMANENT_SENDER_REJECTED",
+                    "PERMANENT_CONTENT_REJECTED",
+                    "TEMPORARY_THROTTLED",
+                    "TEMPORARY_QUEUE_FULL",
+                    "TEMPORARY_SYSTEM_ERROR",
+                    "TEMPORARY_CONNECTION_LOST",
+                    "AUTHENTICATION_FAILED",
+                    "NO_ROUTE",
+                    "UNKNOWN_PROVIDER_ERROR"
+                  ]
+                },
+                { "type": "null" }
+              ]
+            },
+            "provider_occurred_at": { "type": "string", "format": "date-time" },
+            "received_at": { "type": "string", "format": "date-time" },
+            "evidence_ref": { "type": ["string", "null"], "maxLength": 512 }
+          }
+        }
+      }
+    }
+  ]
+}

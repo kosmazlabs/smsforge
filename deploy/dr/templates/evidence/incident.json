@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "incident_id": "REPLACE-INCIDENT-ID",
+  "deployment_id": "REPLACE-DEPLOYMENT-ID",
+  "source_site": "production-primary",
+  "target_site": "production-dr",
+  "requester_id": "REPLACE-REQUESTER-PERSON-ID",
+  "approver_id": "REPLACE-DISTINCT-APPROVER-PERSON-ID",
+  "current_epoch": 1,
+  "requested_epoch": 2,
+  "declared_at": "1970-01-01T00:00:00Z",
+  "reason": "REPLACE with the concrete incident impact and decision rationale"
+}

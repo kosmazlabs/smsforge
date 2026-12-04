@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-trust-bundle-v2.schema.json",
+  "title": "Dialogic customer authority external trust bundle v2",
+  "description": "Externally provisioned and pinned Ed25519 public-key bundle for runtime-v2 manifest, revocation-snapshot and decision verification. The bundle carries public keys only. Its bundle_digest is outside unsigned_bundle and is SHA-256 over RFC 8785 JCS UTF-8 bytes of exactly unsigned_bundle, so there is no self-digest ambiguity. Schema validation does not establish trust; the runtime must compare the recomputed digest with a separately provisioned pin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unsigned_bundle", "bundle_digest"],
+  "properties": {
+    "unsigned_bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "format_version",
+        "bundle_id",
+        "bundle_revision",
+        "customer_id",
+        "deployment_id",
+        "environment",
+        "issued_at",
+        "not_before",
+        "expires_at",
+        "validity_seconds",
+        "maximum_validity_seconds",
+        "clock_source",
+        "caller_time_override",
+        "time_order_policy",
+        "window_match_policy",
+        "key_ordering",
+        "keys",
+        "material_policy"
+      ],
+      "properties": {
+        "schema": {"const": "sms.dialogic.customer-authority-trust-bundle.v2"},
+        "format_version": {"const": 2},
+        "bundle_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+        },
+        "bundle_revision": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "customer_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "deployment_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "environment": {"const": "production"},
+        "issued_at": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+        },
+        "not_before": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+        },
+        "expires_at": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+        },
+        "validity_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31622400
+        },
+        "maximum_validity_seconds": {"const": 31622400},
+        "clock_source": {"const": "verifier_runtime_clock_only"},
+        "caller_time_override": {"const": "forbidden"},
+        "time_order_policy": {"const": "issued_at_lte_not_before_lt_expires_at"},
+        "window_match_policy": {"const": "expires_at_minus_not_before_equals_validity_seconds"},
+        "key_ordering": {"const": "ascending-key-id-utf8-code-point"},
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key_id",
+              "algorithm",
+              "public_key_encoding",
+              "public_key",
+              "purposes",
+              "not_before",
+              "expires_at",
+              "revoked"
+            ],
+            "properties": {
+              "key_id": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+              },
+              "algorithm": {"const": "Ed25519"},
+              "public_key_encoding": {"const": "base64-standard-padded"},
+              "public_key": {
+                "type": "string",
+                "minLength": 44,
+                "maxLength": 44,
+                "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+                "description": "Canonical standard padded base64 encoding of exactly one 32-byte Ed25519 public key."
+              },
+              "purposes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["runtime_manifest", "revocation_snapshot", "runtime_decision"],
+                "properties": {
+                  "runtime_manifest": {"type": "boolean"},
+                  "revocation_snapshot": {"type": "boolean"},
+                  "runtime_decision": {"type": "boolean"}
+                },
+                "anyOf": [
+                  {"properties": {"runtime_manifest": {"const": true}}, "required": ["runtime_manifest"]},
+                  {"properties": {"revocation_snapshot": {"const": true}}, "required": ["revocation_snapshot"]},
+                  {"properties": {"runtime_decision": {"const": true}}, "required": ["runtime_decision"]}
+                ]
+              },
+              "not_before": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+              },
+              "expires_at": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+              },
+              "revoked": {"const": false}
+            },
+            "description": "The runtime rejects a key outside its own validity window, a purpose mismatch, a duplicate/non-ascending key_id or a key revoked by the current signed revocation snapshot. Key times must be contained in the bundle window."
+          }
+        },
+        "material_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "private_keys",
+            "credentials",
+            "certificates",
+            "endpoint_values",
+            "ip_addresses",
+            "unknown_algorithms"
+          ],
+          "properties": {
+            "private_keys": {"const": "forbidden"},
+            "credentials": {"const": "forbidden"},
+            "certificates": {"const": "forbidden"},
+            "endpoint_values": {"const": "forbidden"},
+            "ip_addresses": {"const": "forbidden"},
+            "unknown_algorithms": {"const": "forbidden"}
+          }
+        }
+      }
+    },
+    "bundle_digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "digested_member", "message_encoding", "sha256"],
+      "properties": {
+        "profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "digested_member": {"const": "unsigned_bundle"},
+        "message_encoding": {"const": "UTF-8"},
+        "sha256": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

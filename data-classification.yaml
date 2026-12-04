@@ -1,0 +1,149 @@
+schema_version: 1
+policy_owner: compliance
+default_region: TR
+default_rule: deny
+notes:
+  - Retention values marked decision_required must be approved by legal, privacy, and finance before production.
+  - Production data must never be copied into local, CI, or developer environments.
+  - Searchable identifiers use tenant-scoped HMAC tokens; ciphertext is envelope encrypted with a KMS-held KEK.
+
+classes:
+  public_product_metadata:
+    sensitivity: public
+    examples: [documented API paths, public sender guidance, application version]
+    encryption_at_rest: platform_default
+    allowed_roles: [anonymous]
+    active_retention: product_lifetime
+    erasure: normal_release_process
+
+  tenant_business_identity:
+    sensitivity: confidential
+    examples: [legal name, tax number, MERSIS number, registered address, authorized representatives]
+    purpose: onboarding_and_regulatory_evidence
+    encryption_at_rest: envelope
+    searchable_representation: tenant_scoped_hmac
+    allowed_roles: [tenant_owner, tenant_admin, tenant_compliance, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: verified_request_subject_to_legal_hold
+    legal_hold: supported
+
+  identity_documents:
+    sensitivity: restricted
+    examples: [identity document, signature circular, trade registry document, contracts]
+    purpose: regulated_onboarding
+    storage: private_object_bucket
+    encryption_at_rest: envelope
+    allowed_roles: [tenant_owner, tenant_compliance, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: verified_request_subject_to_legal_hold
+    legal_hold: required
+    browser_access: short_lived_signed_url_with_audit
+
+  msisdn_and_contact:
+    sensitivity: restricted
+    examples: [MSISDN, contact name, email, custom contact fields]
+    purpose: messaging_and_consent
+    encryption_at_rest: envelope
+    searchable_representation: tenant_scoped_hmac
+    allowed_roles: [tenant_owner, tenant_admin, tenant_operator, tenant_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: anonymize_or_delete_subject_to_evidence_requirements
+    log_policy: never_plaintext
+
+  message_content:
+    sensitivity: restricted
+    examples: [rendered SMS body, template variables, inbound message body]
+    purpose: delivery_support_and_evidence
+    encryption_at_rest: envelope
+    searchable_representation: none
+    allowed_roles: [tenant_owner, tenant_operator, tenant_compliance, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: delete_or_crypto_shred_subject_to_legal_hold
+    log_policy: never
+
+  consent_and_opt_out_evidence:
+    sensitivity: restricted
+    examples: [IYS result, consent source, RET event, policy version]
+    purpose: compliance_evidence
+    encryption_at_rest: envelope
+    allowed_roles: [tenant_compliance, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: legal_review_required
+    legal_hold: required
+    immutability: worm_manifest
+
+  financial_records:
+    sensitivity: restricted
+    examples: [ledger transaction, price snapshot, payment, invoice, tax result, provider CDR]
+    purpose: billing_accounting_and_reconciliation
+    encryption_at_rest: envelope_for_identifiers
+    allowed_roles: [tenant_owner, tenant_finance, platform_finance, platform_auditor]
+    active_retention: decision_required
+    backup_retention: follows_financial_policy
+    erasure: statutory_retention_then_anonymize
+    legal_hold: required
+    immutability: append_only_double_entry
+
+  media_assets_and_playback_evidence:
+    sensitivity: restricted
+    examples: [tenant-owned audio or video asset, immutable content hash, codec and track evidence, playback access evidence]
+    purpose: tenant_authorized_sms_media_and_in_call_playback
+    storage: private_media_object_bucket
+    encryption_at_rest: storage_sse_kms_and_platform_metadata_encryption
+    allowed_roles: [tenant_owner, tenant_admin, tenant_operator, tenant_compliance, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: delete_or_crypto_shred_subject_to_retention_and_legal_hold
+    legal_hold: supported
+    browser_access: short_lived_single_use_purpose_bound_grant_with_audit
+    provider_access: authenticated_media_gateway_single_use_playback_fetch_only
+    log_policy: never
+    prohibited_fields: [raw_media, raw_grant_token, token_digest, object_key, signed_url, storage_credential, sdp, rtp_payload, srtp_key, vendor_payload]
+
+  credentials_and_keys:
+    sensitivity: secret
+    examples: [API key, provider password, JWT signing key, encryption KEK, webhook secret]
+    purpose: authentication_and_cryptography
+    storage: vault_or_kms_reference_only
+    database_representation: identifier_or_ciphertext_never_plaintext
+    allowed_roles: [security_automation]
+    active_retention: rotation_policy
+    backup_retention: separately_encrypted_recovery_set
+    erasure: revoke_and_destroy
+    log_policy: never
+
+  audit_and_security_events:
+    sensitivity: confidential
+    examples: [actor, action, target identifiers, authorization denial, configuration change]
+    purpose: accountability_incident_response_and_evidence
+    encryption_at_rest: platform_default
+    allowed_roles: [platform_security, platform_auditor, platform_compliance]
+    active_retention: decision_required
+    backup_retention: follows_approved_policy
+    erasure: pseudonymize_subject_to_legal_hold
+    immutability: worm_manifest
+
+  operational_telemetry:
+    sensitivity: internal
+    examples: [latency, error class, queue lag, masked correlation identifiers]
+    purpose: reliability_and_capacity
+    encryption_at_rest: platform_default
+    allowed_roles: [platform_operator, platform_sre, platform_security]
+    active_retention: configurable_short_term
+    erasure: lifecycle_expiry
+    prohibited_fields: [message_body, full_msisdn, password, token, api_key, private_key, raw_document]
+
+  report_aggregates:
+    sensitivity: confidential
+    examples: [delivery counts, cost aggregates, route performance]
+    purpose: customer_reporting_and_operations
+    encryption_at_rest: platform_default
+    allowed_roles: [tenant_owner, tenant_analyst, tenant_finance, platform_operator]
+    active_retention: decision_required
+    erasure: rebuild_or_expire_with_source_policy
+

@@ -1,0 +1,4412 @@
+[
+  {
+    "name": "gsm-reserve0-001",
+    "atom": "A",
+    "repeat": 1,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 1,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-002",
+    "atom": "A",
+    "repeat": 2,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 2,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-003",
+    "atom": "A",
+    "repeat": 3,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 3,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-004",
+    "atom": "A",
+    "repeat": 4,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 4,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-005",
+    "atom": "A",
+    "repeat": 5,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 5,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-006",
+    "atom": "A",
+    "repeat": 6,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 6,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-007",
+    "atom": "A",
+    "repeat": 7,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 7,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-008",
+    "atom": "A",
+    "repeat": 8,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 8,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-009",
+    "atom": "A",
+    "repeat": 9,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 9,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-010",
+    "atom": "A",
+    "repeat": 10,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 10,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-011",
+    "atom": "A",
+    "repeat": 11,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 11,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-012",
+    "atom": "A",
+    "repeat": 12,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 12,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-013",
+    "atom": "A",
+    "repeat": 13,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 13,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-014",
+    "atom": "A",
+    "repeat": 14,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 14,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-015",
+    "atom": "A",
+    "repeat": 15,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 15,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-016",
+    "atom": "A",
+    "repeat": 16,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 16,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-017",
+    "atom": "A",
+    "repeat": 17,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 17,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-018",
+    "atom": "A",
+    "repeat": 18,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 18,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-019",
+    "atom": "A",
+    "repeat": 19,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 19,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-020",
+    "atom": "A",
+    "repeat": 20,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 20,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-021",
+    "atom": "A",
+    "repeat": 21,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 21,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-022",
+    "atom": "A",
+    "repeat": 22,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 22,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-023",
+    "atom": "A",
+    "repeat": 23,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 23,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-024",
+    "atom": "A",
+    "repeat": 24,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 24,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-025",
+    "atom": "A",
+    "repeat": 25,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 25,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-026",
+    "atom": "A",
+    "repeat": 26,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 26,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-027",
+    "atom": "A",
+    "repeat": 27,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 27,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-028",
+    "atom": "A",
+    "repeat": 28,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 28,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-029",
+    "atom": "A",
+    "repeat": 29,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 29,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-030",
+    "atom": "A",
+    "repeat": 30,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 30,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-031",
+    "atom": "A",
+    "repeat": 31,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 31,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-032",
+    "atom": "A",
+    "repeat": 32,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 32,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-033",
+    "atom": "A",
+    "repeat": 33,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 33,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-034",
+    "atom": "A",
+    "repeat": 34,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 34,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-035",
+    "atom": "A",
+    "repeat": 35,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 35,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-036",
+    "atom": "A",
+    "repeat": 36,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 36,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-037",
+    "atom": "A",
+    "repeat": 37,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 37,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-038",
+    "atom": "A",
+    "repeat": 38,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 38,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-039",
+    "atom": "A",
+    "repeat": 39,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 39,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-040",
+    "atom": "A",
+    "repeat": 40,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 40,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-041",
+    "atom": "A",
+    "repeat": 41,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 41,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-042",
+    "atom": "A",
+    "repeat": 42,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 42,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-043",
+    "atom": "A",
+    "repeat": 43,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 43,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-044",
+    "atom": "A",
+    "repeat": 44,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 44,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-045",
+    "atom": "A",
+    "repeat": 45,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 45,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-046",
+    "atom": "A",
+    "repeat": 46,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 46,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-047",
+    "atom": "A",
+    "repeat": 47,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 47,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-048",
+    "atom": "A",
+    "repeat": 48,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 48,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-049",
+    "atom": "A",
+    "repeat": 49,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 49,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-050",
+    "atom": "A",
+    "repeat": 50,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 50,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-051",
+    "atom": "A",
+    "repeat": 51,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 51,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-052",
+    "atom": "A",
+    "repeat": 52,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 52,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-053",
+    "atom": "A",
+    "repeat": 53,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 53,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-054",
+    "atom": "A",
+    "repeat": 54,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 54,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-055",
+    "atom": "A",
+    "repeat": 55,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 55,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-056",
+    "atom": "A",
+    "repeat": 56,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 56,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-057",
+    "atom": "A",
+    "repeat": 57,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 57,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-058",
+    "atom": "A",
+    "repeat": 58,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 58,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-059",
+    "atom": "A",
+    "repeat": 59,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 59,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-060",
+    "atom": "A",
+    "repeat": 60,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 60,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-061",
+    "atom": "A",
+    "repeat": 61,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 61,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-062",
+    "atom": "A",
+    "repeat": 62,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 62,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-063",
+    "atom": "A",
+    "repeat": 63,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 63,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-064",
+    "atom": "A",
+    "repeat": 64,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 64,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-065",
+    "atom": "A",
+    "repeat": 65,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 65,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-066",
+    "atom": "A",
+    "repeat": 66,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 66,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-067",
+    "atom": "A",
+    "repeat": 67,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 67,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-068",
+    "atom": "A",
+    "repeat": 68,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 68,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-069",
+    "atom": "A",
+    "repeat": 69,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 69,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-070",
+    "atom": "A",
+    "repeat": 70,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 70,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-071",
+    "atom": "A",
+    "repeat": 71,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 71,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-072",
+    "atom": "A",
+    "repeat": 72,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 72,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-073",
+    "atom": "A",
+    "repeat": 73,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 73,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-074",
+    "atom": "A",
+    "repeat": 74,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 74,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-075",
+    "atom": "A",
+    "repeat": 75,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 75,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-076",
+    "atom": "A",
+    "repeat": 76,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 76,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-077",
+    "atom": "A",
+    "repeat": 77,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 77,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-078",
+    "atom": "A",
+    "repeat": 78,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 78,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-079",
+    "atom": "A",
+    "repeat": 79,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 79,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-080",
+    "atom": "A",
+    "repeat": 80,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 80,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-081",
+    "atom": "A",
+    "repeat": 81,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 81,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-082",
+    "atom": "A",
+    "repeat": 82,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 82,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-083",
+    "atom": "A",
+    "repeat": 83,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 83,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-084",
+    "atom": "A",
+    "repeat": 84,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 84,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-085",
+    "atom": "A",
+    "repeat": 85,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 85,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-086",
+    "atom": "A",
+    "repeat": 86,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 86,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-087",
+    "atom": "A",
+    "repeat": 87,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 87,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-088",
+    "atom": "A",
+    "repeat": 88,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 88,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-089",
+    "atom": "A",
+    "repeat": 89,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 89,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-090",
+    "atom": "A",
+    "repeat": 90,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 90,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-091",
+    "atom": "A",
+    "repeat": 91,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 91,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-092",
+    "atom": "A",
+    "repeat": 92,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 92,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-093",
+    "atom": "A",
+    "repeat": 93,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 93,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-094",
+    "atom": "A",
+    "repeat": 94,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 94,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-095",
+    "atom": "A",
+    "repeat": 95,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 95,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-096",
+    "atom": "A",
+    "repeat": 96,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 96,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-097",
+    "atom": "A",
+    "repeat": 97,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 97,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-098",
+    "atom": "A",
+    "repeat": 98,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 98,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-099",
+    "atom": "A",
+    "repeat": 99,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 99,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-100",
+    "atom": "A",
+    "repeat": 100,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 100,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-101",
+    "atom": "A",
+    "repeat": 101,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 101,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-102",
+    "atom": "A",
+    "repeat": 102,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 102,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-103",
+    "atom": "A",
+    "repeat": 103,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 103,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-104",
+    "atom": "A",
+    "repeat": 104,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 104,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-105",
+    "atom": "A",
+    "repeat": 105,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 105,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-106",
+    "atom": "A",
+    "repeat": 106,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 106,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-107",
+    "atom": "A",
+    "repeat": 107,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 107,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-108",
+    "atom": "A",
+    "repeat": 108,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 108,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-109",
+    "atom": "A",
+    "repeat": 109,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 109,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-110",
+    "atom": "A",
+    "repeat": 110,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 110,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-111",
+    "atom": "A",
+    "repeat": 111,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 111,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-112",
+    "atom": "A",
+    "repeat": 112,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 112,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-113",
+    "atom": "A",
+    "repeat": 113,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 113,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-114",
+    "atom": "A",
+    "repeat": 114,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 114,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-115",
+    "atom": "A",
+    "repeat": 115,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 115,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-116",
+    "atom": "A",
+    "repeat": 116,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 116,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-117",
+    "atom": "A",
+    "repeat": 117,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 117,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-118",
+    "atom": "A",
+    "repeat": 118,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 118,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-119",
+    "atom": "A",
+    "repeat": 119,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 119,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-120",
+    "atom": "A",
+    "repeat": 120,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 120,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-121",
+    "atom": "A",
+    "repeat": 121,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 121,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-122",
+    "atom": "A",
+    "repeat": 122,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 122,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-123",
+    "atom": "A",
+    "repeat": 123,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 123,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-124",
+    "atom": "A",
+    "repeat": 124,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 124,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-125",
+    "atom": "A",
+    "repeat": 125,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 125,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-126",
+    "atom": "A",
+    "repeat": 126,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 126,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-127",
+    "atom": "A",
+    "repeat": 127,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 127,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-128",
+    "atom": "A",
+    "repeat": 128,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 128,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-129",
+    "atom": "A",
+    "repeat": 129,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 129,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-130",
+    "atom": "A",
+    "repeat": 130,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 130,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-131",
+    "atom": "A",
+    "repeat": 131,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 131,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-132",
+    "atom": "A",
+    "repeat": 132,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 132,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-133",
+    "atom": "A",
+    "repeat": 133,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 133,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-134",
+    "atom": "A",
+    "repeat": 134,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 134,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-135",
+    "atom": "A",
+    "repeat": 135,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 135,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-136",
+    "atom": "A",
+    "repeat": 136,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 136,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-137",
+    "atom": "A",
+    "repeat": 137,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 137,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-138",
+    "atom": "A",
+    "repeat": 138,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 138,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-139",
+    "atom": "A",
+    "repeat": 139,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 139,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-140",
+    "atom": "A",
+    "repeat": 140,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 140,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-141",
+    "atom": "A",
+    "repeat": 141,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 141,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-142",
+    "atom": "A",
+    "repeat": 142,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 142,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-143",
+    "atom": "A",
+    "repeat": 143,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 143,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-144",
+    "atom": "A",
+    "repeat": 144,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 144,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-145",
+    "atom": "A",
+    "repeat": 145,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 145,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-146",
+    "atom": "A",
+    "repeat": 146,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 146,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-147",
+    "atom": "A",
+    "repeat": 147,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 147,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-148",
+    "atom": "A",
+    "repeat": 148,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 148,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-149",
+    "atom": "A",
+    "repeat": 149,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 149,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-150",
+    "atom": "A",
+    "repeat": 150,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 150,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-151",
+    "atom": "A",
+    "repeat": 151,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 151,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-152",
+    "atom": "A",
+    "repeat": 152,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 152,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-153",
+    "atom": "A",
+    "repeat": 153,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 153,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-154",
+    "atom": "A",
+    "repeat": 154,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 154,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-155",
+    "atom": "A",
+    "repeat": 155,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 155,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-156",
+    "atom": "A",
+    "repeat": 156,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 156,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-157",
+    "atom": "A",
+    "repeat": 157,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 157,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-158",
+    "atom": "A",
+    "repeat": 158,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 158,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-159",
+    "atom": "A",
+    "repeat": 159,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 159,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-160",
+    "atom": "A",
+    "repeat": 160,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 160,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve0-161",
+    "atom": "A",
+    "repeat": 161,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 161,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-162",
+    "atom": "A",
+    "repeat": 162,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 162,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-163",
+    "atom": "A",
+    "repeat": 163,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 163,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-164",
+    "atom": "A",
+    "repeat": 164,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 164,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-165",
+    "atom": "A",
+    "repeat": 165,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 165,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-166",
+    "atom": "A",
+    "repeat": 166,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 166,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-167",
+    "atom": "A",
+    "repeat": 167,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 167,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-168",
+    "atom": "A",
+    "repeat": 168,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 168,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-169",
+    "atom": "A",
+    "repeat": 169,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 169,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve0-170",
+    "atom": "A",
+    "repeat": 170,
+    "reserved": 0,
+    "expected_encoding": "gsm7",
+    "expected_units": 170,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-001",
+    "atom": "A",
+    "repeat": 1,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 1,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-002",
+    "atom": "A",
+    "repeat": 2,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 2,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-003",
+    "atom": "A",
+    "repeat": 3,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 3,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-004",
+    "atom": "A",
+    "repeat": 4,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 4,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-005",
+    "atom": "A",
+    "repeat": 5,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 5,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-006",
+    "atom": "A",
+    "repeat": 6,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 6,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-007",
+    "atom": "A",
+    "repeat": 7,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 7,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-008",
+    "atom": "A",
+    "repeat": 8,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 8,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-009",
+    "atom": "A",
+    "repeat": 9,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 9,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-010",
+    "atom": "A",
+    "repeat": 10,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 10,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-011",
+    "atom": "A",
+    "repeat": 11,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 11,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-012",
+    "atom": "A",
+    "repeat": 12,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 12,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-013",
+    "atom": "A",
+    "repeat": 13,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 13,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-014",
+    "atom": "A",
+    "repeat": 14,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 14,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-015",
+    "atom": "A",
+    "repeat": 15,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 15,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-016",
+    "atom": "A",
+    "repeat": 16,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 16,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-017",
+    "atom": "A",
+    "repeat": 17,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 17,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-018",
+    "atom": "A",
+    "repeat": 18,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 18,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-019",
+    "atom": "A",
+    "repeat": 19,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 19,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-020",
+    "atom": "A",
+    "repeat": 20,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 20,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-021",
+    "atom": "A",
+    "repeat": 21,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 21,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-022",
+    "atom": "A",
+    "repeat": 22,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 22,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-023",
+    "atom": "A",
+    "repeat": 23,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 23,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-024",
+    "atom": "A",
+    "repeat": 24,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 24,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-025",
+    "atom": "A",
+    "repeat": 25,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 25,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-026",
+    "atom": "A",
+    "repeat": 26,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 26,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-027",
+    "atom": "A",
+    "repeat": 27,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 27,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-028",
+    "atom": "A",
+    "repeat": 28,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 28,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-029",
+    "atom": "A",
+    "repeat": 29,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 29,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-030",
+    "atom": "A",
+    "repeat": 30,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 30,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-031",
+    "atom": "A",
+    "repeat": 31,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 31,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-032",
+    "atom": "A",
+    "repeat": 32,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 32,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-033",
+    "atom": "A",
+    "repeat": 33,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 33,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-034",
+    "atom": "A",
+    "repeat": 34,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 34,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-035",
+    "atom": "A",
+    "repeat": 35,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 35,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-036",
+    "atom": "A",
+    "repeat": 36,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 36,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-037",
+    "atom": "A",
+    "repeat": 37,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 37,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-038",
+    "atom": "A",
+    "repeat": 38,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 38,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-039",
+    "atom": "A",
+    "repeat": 39,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 39,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-040",
+    "atom": "A",
+    "repeat": 40,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 40,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-041",
+    "atom": "A",
+    "repeat": 41,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 41,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-042",
+    "atom": "A",
+    "repeat": 42,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 42,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-043",
+    "atom": "A",
+    "repeat": 43,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 43,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-044",
+    "atom": "A",
+    "repeat": 44,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 44,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-045",
+    "atom": "A",
+    "repeat": 45,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 45,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-046",
+    "atom": "A",
+    "repeat": 46,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 46,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-047",
+    "atom": "A",
+    "repeat": 47,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 47,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-048",
+    "atom": "A",
+    "repeat": 48,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 48,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-049",
+    "atom": "A",
+    "repeat": 49,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 49,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-050",
+    "atom": "A",
+    "repeat": 50,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 50,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-051",
+    "atom": "A",
+    "repeat": 51,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 51,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-052",
+    "atom": "A",
+    "repeat": 52,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 52,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-053",
+    "atom": "A",
+    "repeat": 53,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 53,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-054",
+    "atom": "A",
+    "repeat": 54,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 54,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-055",
+    "atom": "A",
+    "repeat": 55,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 55,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-056",
+    "atom": "A",
+    "repeat": 56,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 56,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-057",
+    "atom": "A",
+    "repeat": 57,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 57,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-058",
+    "atom": "A",
+    "repeat": 58,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 58,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-059",
+    "atom": "A",
+    "repeat": 59,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 59,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-060",
+    "atom": "A",
+    "repeat": 60,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 60,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-061",
+    "atom": "A",
+    "repeat": 61,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 61,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-062",
+    "atom": "A",
+    "repeat": 62,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 62,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-063",
+    "atom": "A",
+    "repeat": 63,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 63,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-064",
+    "atom": "A",
+    "repeat": 64,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 64,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-065",
+    "atom": "A",
+    "repeat": 65,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 65,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-066",
+    "atom": "A",
+    "repeat": 66,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 66,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-067",
+    "atom": "A",
+    "repeat": 67,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 67,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-068",
+    "atom": "A",
+    "repeat": 68,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 68,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-069",
+    "atom": "A",
+    "repeat": 69,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 69,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-070",
+    "atom": "A",
+    "repeat": 70,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 70,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-071",
+    "atom": "A",
+    "repeat": 71,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 71,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-072",
+    "atom": "A",
+    "repeat": 72,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 72,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-073",
+    "atom": "A",
+    "repeat": 73,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 73,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-074",
+    "atom": "A",
+    "repeat": 74,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 74,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-075",
+    "atom": "A",
+    "repeat": 75,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 75,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-076",
+    "atom": "A",
+    "repeat": 76,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 76,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-077",
+    "atom": "A",
+    "repeat": 77,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 77,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-078",
+    "atom": "A",
+    "repeat": 78,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 78,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-079",
+    "atom": "A",
+    "repeat": 79,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 79,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-080",
+    "atom": "A",
+    "repeat": 80,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 80,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-081",
+    "atom": "A",
+    "repeat": 81,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 81,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-082",
+    "atom": "A",
+    "repeat": 82,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 82,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-083",
+    "atom": "A",
+    "repeat": 83,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 83,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-084",
+    "atom": "A",
+    "repeat": 84,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 84,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-085",
+    "atom": "A",
+    "repeat": 85,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 85,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-086",
+    "atom": "A",
+    "repeat": 86,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 86,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-087",
+    "atom": "A",
+    "repeat": 87,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 87,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-088",
+    "atom": "A",
+    "repeat": 88,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 88,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-089",
+    "atom": "A",
+    "repeat": 89,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 89,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-090",
+    "atom": "A",
+    "repeat": 90,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 90,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-091",
+    "atom": "A",
+    "repeat": 91,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 91,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-092",
+    "atom": "A",
+    "repeat": 92,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 92,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-093",
+    "atom": "A",
+    "repeat": 93,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 93,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-094",
+    "atom": "A",
+    "repeat": 94,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 94,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-095",
+    "atom": "A",
+    "repeat": 95,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 95,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-096",
+    "atom": "A",
+    "repeat": 96,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 96,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-097",
+    "atom": "A",
+    "repeat": 97,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 97,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-098",
+    "atom": "A",
+    "repeat": 98,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 98,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-099",
+    "atom": "A",
+    "repeat": 99,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 99,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-100",
+    "atom": "A",
+    "repeat": 100,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 100,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-101",
+    "atom": "A",
+    "repeat": 101,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 101,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-102",
+    "atom": "A",
+    "repeat": 102,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 102,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-103",
+    "atom": "A",
+    "repeat": 103,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 103,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-104",
+    "atom": "A",
+    "repeat": 104,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 104,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-105",
+    "atom": "A",
+    "repeat": 105,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 105,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-106",
+    "atom": "A",
+    "repeat": 106,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 106,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-107",
+    "atom": "A",
+    "repeat": 107,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 107,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-108",
+    "atom": "A",
+    "repeat": 108,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 108,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-109",
+    "atom": "A",
+    "repeat": 109,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 109,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-110",
+    "atom": "A",
+    "repeat": 110,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 110,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-111",
+    "atom": "A",
+    "repeat": 111,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 111,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-112",
+    "atom": "A",
+    "repeat": 112,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 112,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-113",
+    "atom": "A",
+    "repeat": 113,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 113,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-114",
+    "atom": "A",
+    "repeat": 114,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 114,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-115",
+    "atom": "A",
+    "repeat": 115,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 115,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-116",
+    "atom": "A",
+    "repeat": 116,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 116,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-117",
+    "atom": "A",
+    "repeat": 117,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 117,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-118",
+    "atom": "A",
+    "repeat": 118,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 118,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-119",
+    "atom": "A",
+    "repeat": 119,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 119,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-120",
+    "atom": "A",
+    "repeat": 120,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 120,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-121",
+    "atom": "A",
+    "repeat": 121,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 121,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-122",
+    "atom": "A",
+    "repeat": 122,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 122,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-123",
+    "atom": "A",
+    "repeat": 123,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 123,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-124",
+    "atom": "A",
+    "repeat": 124,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 124,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-125",
+    "atom": "A",
+    "repeat": 125,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 125,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-126",
+    "atom": "A",
+    "repeat": 126,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 126,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-127",
+    "atom": "A",
+    "repeat": 127,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 127,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-128",
+    "atom": "A",
+    "repeat": 128,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 128,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-129",
+    "atom": "A",
+    "repeat": 129,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 129,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-130",
+    "atom": "A",
+    "repeat": 130,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 130,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-131",
+    "atom": "A",
+    "repeat": 131,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 131,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-132",
+    "atom": "A",
+    "repeat": 132,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 132,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-133",
+    "atom": "A",
+    "repeat": 133,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 133,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-134",
+    "atom": "A",
+    "repeat": 134,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 134,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-135",
+    "atom": "A",
+    "repeat": 135,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 135,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-136",
+    "atom": "A",
+    "repeat": 136,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 136,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-137",
+    "atom": "A",
+    "repeat": 137,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 137,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-138",
+    "atom": "A",
+    "repeat": 138,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 138,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-139",
+    "atom": "A",
+    "repeat": 139,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 139,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-140",
+    "atom": "A",
+    "repeat": 140,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 140,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-141",
+    "atom": "A",
+    "repeat": 141,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 141,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-142",
+    "atom": "A",
+    "repeat": 142,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 142,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-143",
+    "atom": "A",
+    "repeat": 143,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 143,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-144",
+    "atom": "A",
+    "repeat": 144,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 144,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-145",
+    "atom": "A",
+    "repeat": 145,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 145,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-146",
+    "atom": "A",
+    "repeat": 146,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 146,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-147",
+    "atom": "A",
+    "repeat": 147,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 147,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-148",
+    "atom": "A",
+    "repeat": 148,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 148,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-149",
+    "atom": "A",
+    "repeat": 149,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 149,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-150",
+    "atom": "A",
+    "repeat": 150,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 150,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-151",
+    "atom": "A",
+    "repeat": 151,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 151,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-152",
+    "atom": "A",
+    "repeat": 152,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 152,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-153",
+    "atom": "A",
+    "repeat": 153,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 153,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-154",
+    "atom": "A",
+    "repeat": 154,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 154,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-155",
+    "atom": "A",
+    "repeat": 155,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 155,
+    "expected_segments": 1
+  },
+  {
+    "name": "gsm-reserve5-156",
+    "atom": "A",
+    "repeat": 156,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 156,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-157",
+    "atom": "A",
+    "repeat": 157,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 157,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-158",
+    "atom": "A",
+    "repeat": 158,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 158,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-159",
+    "atom": "A",
+    "repeat": 159,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 159,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-160",
+    "atom": "A",
+    "repeat": 160,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 160,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-161",
+    "atom": "A",
+    "repeat": 161,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 161,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-162",
+    "atom": "A",
+    "repeat": 162,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 162,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-163",
+    "atom": "A",
+    "repeat": 163,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 163,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-164",
+    "atom": "A",
+    "repeat": 164,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 164,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-165",
+    "atom": "A",
+    "repeat": 165,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 165,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-166",
+    "atom": "A",
+    "repeat": 166,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 166,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-167",
+    "atom": "A",
+    "repeat": 167,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 167,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-168",
+    "atom": "A",
+    "repeat": 168,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 168,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-169",
+    "atom": "A",
+    "repeat": 169,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 169,
+    "expected_segments": 2
+  },
+  {
+    "name": "gsm-reserve5-170",
+    "atom": "A",
+    "repeat": 170,
+    "reserved": 5,
+    "expected_encoding": "gsm7",
+    "expected_units": 170,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve0-001",
+    "atom": "Ş",
+    "repeat": 1,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 1,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-002",
+    "atom": "Ş",
+    "repeat": 2,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 2,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-003",
+    "atom": "Ş",
+    "repeat": 3,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 3,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-004",
+    "atom": "Ş",
+    "repeat": 4,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 4,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-005",
+    "atom": "Ş",
+    "repeat": 5,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 5,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-006",
+    "atom": "Ş",
+    "repeat": 6,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 6,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-007",
+    "atom": "Ş",
+    "repeat": 7,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 7,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-008",
+    "atom": "Ş",
+    "repeat": 8,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 8,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-009",
+    "atom": "Ş",
+    "repeat": 9,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 9,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-010",
+    "atom": "Ş",
+    "repeat": 10,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 10,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-011",
+    "atom": "Ş",
+    "repeat": 11,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 11,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-012",
+    "atom": "Ş",
+    "repeat": 12,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 12,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-013",
+    "atom": "Ş",
+    "repeat": 13,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 13,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-014",
+    "atom": "Ş",
+    "repeat": 14,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 14,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-015",
+    "atom": "Ş",
+    "repeat": 15,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 15,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-016",
+    "atom": "Ş",
+    "repeat": 16,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 16,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-017",
+    "atom": "Ş",
+    "repeat": 17,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 17,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-018",
+    "atom": "Ş",
+    "repeat": 18,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 18,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-019",
+    "atom": "Ş",
+    "repeat": 19,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 19,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-020",
+    "atom": "Ş",
+    "repeat": 20,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 20,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-021",
+    "atom": "Ş",
+    "repeat": 21,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 21,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-022",
+    "atom": "Ş",
+    "repeat": 22,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 22,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-023",
+    "atom": "Ş",
+    "repeat": 23,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 23,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-024",
+    "atom": "Ş",
+    "repeat": 24,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 24,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-025",
+    "atom": "Ş",
+    "repeat": 25,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 25,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-026",
+    "atom": "Ş",
+    "repeat": 26,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 26,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-027",
+    "atom": "Ş",
+    "repeat": 27,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 27,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-028",
+    "atom": "Ş",
+    "repeat": 28,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 28,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-029",
+    "atom": "Ş",
+    "repeat": 29,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 29,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-030",
+    "atom": "Ş",
+    "repeat": 30,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 30,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-031",
+    "atom": "Ş",
+    "repeat": 31,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 31,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-032",
+    "atom": "Ş",
+    "repeat": 32,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 32,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-033",
+    "atom": "Ş",
+    "repeat": 33,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 33,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-034",
+    "atom": "Ş",
+    "repeat": 34,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 34,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-035",
+    "atom": "Ş",
+    "repeat": 35,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 35,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-036",
+    "atom": "Ş",
+    "repeat": 36,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 36,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-037",
+    "atom": "Ş",
+    "repeat": 37,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 37,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-038",
+    "atom": "Ş",
+    "repeat": 38,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 38,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-039",
+    "atom": "Ş",
+    "repeat": 39,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 39,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-040",
+    "atom": "Ş",
+    "repeat": 40,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 40,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-041",
+    "atom": "Ş",
+    "repeat": 41,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 41,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-042",
+    "atom": "Ş",
+    "repeat": 42,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 42,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-043",
+    "atom": "Ş",
+    "repeat": 43,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 43,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-044",
+    "atom": "Ş",
+    "repeat": 44,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 44,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-045",
+    "atom": "Ş",
+    "repeat": 45,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 45,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-046",
+    "atom": "Ş",
+    "repeat": 46,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 46,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-047",
+    "atom": "Ş",
+    "repeat": 47,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 47,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-048",
+    "atom": "Ş",
+    "repeat": 48,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 48,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-049",
+    "atom": "Ş",
+    "repeat": 49,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 49,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-050",
+    "atom": "Ş",
+    "repeat": 50,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 50,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-051",
+    "atom": "Ş",
+    "repeat": 51,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 51,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-052",
+    "atom": "Ş",
+    "repeat": 52,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 52,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-053",
+    "atom": "Ş",
+    "repeat": 53,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 53,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-054",
+    "atom": "Ş",
+    "repeat": 54,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 54,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-055",
+    "atom": "Ş",
+    "repeat": 55,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 55,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-056",
+    "atom": "Ş",
+    "repeat": 56,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 56,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-057",
+    "atom": "Ş",
+    "repeat": 57,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 57,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-058",
+    "atom": "Ş",
+    "repeat": 58,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 58,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-059",
+    "atom": "Ş",
+    "repeat": 59,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 59,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-060",
+    "atom": "Ş",
+    "repeat": 60,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 60,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-061",
+    "atom": "Ş",
+    "repeat": 61,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 61,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-062",
+    "atom": "Ş",
+    "repeat": 62,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 62,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-063",
+    "atom": "Ş",
+    "repeat": 63,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 63,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-064",
+    "atom": "Ş",
+    "repeat": 64,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 64,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-065",
+    "atom": "Ş",
+    "repeat": 65,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 65,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-066",
+    "atom": "Ş",
+    "repeat": 66,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 66,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-067",
+    "atom": "Ş",
+    "repeat": 67,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 67,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-068",
+    "atom": "Ş",
+    "repeat": 68,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 68,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-069",
+    "atom": "Ş",
+    "repeat": 69,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 69,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-070",
+    "atom": "Ş",
+    "repeat": 70,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 70,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve0-071",
+    "atom": "Ş",
+    "repeat": 71,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 71,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve0-072",
+    "atom": "Ş",
+    "repeat": 72,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 72,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve0-073",
+    "atom": "Ş",
+    "repeat": 73,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 73,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve0-074",
+    "atom": "Ş",
+    "repeat": 74,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 74,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve0-075",
+    "atom": "Ş",
+    "repeat": 75,
+    "reserved": 0,
+    "expected_encoding": "ucs2",
+    "expected_units": 75,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-001",
+    "atom": "Ş",
+    "repeat": 1,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 1,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-002",
+    "atom": "Ş",
+    "repeat": 2,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 2,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-003",
+    "atom": "Ş",
+    "repeat": 3,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 3,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-004",
+    "atom": "Ş",
+    "repeat": 4,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 4,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-005",
+    "atom": "Ş",
+    "repeat": 5,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 5,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-006",
+    "atom": "Ş",
+    "repeat": 6,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 6,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-007",
+    "atom": "Ş",
+    "repeat": 7,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 7,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-008",
+    "atom": "Ş",
+    "repeat": 8,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 8,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-009",
+    "atom": "Ş",
+    "repeat": 9,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 9,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-010",
+    "atom": "Ş",
+    "repeat": 10,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 10,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-011",
+    "atom": "Ş",
+    "repeat": 11,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 11,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-012",
+    "atom": "Ş",
+    "repeat": 12,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 12,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-013",
+    "atom": "Ş",
+    "repeat": 13,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 13,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-014",
+    "atom": "Ş",
+    "repeat": 14,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 14,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-015",
+    "atom": "Ş",
+    "repeat": 15,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 15,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-016",
+    "atom": "Ş",
+    "repeat": 16,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 16,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-017",
+    "atom": "Ş",
+    "repeat": 17,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 17,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-018",
+    "atom": "Ş",
+    "repeat": 18,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 18,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-019",
+    "atom": "Ş",
+    "repeat": 19,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 19,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-020",
+    "atom": "Ş",
+    "repeat": 20,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 20,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-021",
+    "atom": "Ş",
+    "repeat": 21,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 21,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-022",
+    "atom": "Ş",
+    "repeat": 22,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 22,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-023",
+    "atom": "Ş",
+    "repeat": 23,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 23,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-024",
+    "atom": "Ş",
+    "repeat": 24,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 24,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-025",
+    "atom": "Ş",
+    "repeat": 25,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 25,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-026",
+    "atom": "Ş",
+    "repeat": 26,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 26,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-027",
+    "atom": "Ş",
+    "repeat": 27,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 27,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-028",
+    "atom": "Ş",
+    "repeat": 28,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 28,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-029",
+    "atom": "Ş",
+    "repeat": 29,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 29,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-030",
+    "atom": "Ş",
+    "repeat": 30,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 30,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-031",
+    "atom": "Ş",
+    "repeat": 31,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 31,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-032",
+    "atom": "Ş",
+    "repeat": 32,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 32,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-033",
+    "atom": "Ş",
+    "repeat": 33,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 33,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-034",
+    "atom": "Ş",
+    "repeat": 34,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 34,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-035",
+    "atom": "Ş",
+    "repeat": 35,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 35,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-036",
+    "atom": "Ş",
+    "repeat": 36,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 36,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-037",
+    "atom": "Ş",
+    "repeat": 37,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 37,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-038",
+    "atom": "Ş",
+    "repeat": 38,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 38,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-039",
+    "atom": "Ş",
+    "repeat": 39,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 39,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-040",
+    "atom": "Ş",
+    "repeat": 40,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 40,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-041",
+    "atom": "Ş",
+    "repeat": 41,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 41,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-042",
+    "atom": "Ş",
+    "repeat": 42,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 42,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-043",
+    "atom": "Ş",
+    "repeat": 43,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 43,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-044",
+    "atom": "Ş",
+    "repeat": 44,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 44,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-045",
+    "atom": "Ş",
+    "repeat": 45,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 45,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-046",
+    "atom": "Ş",
+    "repeat": 46,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 46,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-047",
+    "atom": "Ş",
+    "repeat": 47,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 47,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-048",
+    "atom": "Ş",
+    "repeat": 48,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 48,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-049",
+    "atom": "Ş",
+    "repeat": 49,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 49,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-050",
+    "atom": "Ş",
+    "repeat": 50,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 50,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-051",
+    "atom": "Ş",
+    "repeat": 51,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 51,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-052",
+    "atom": "Ş",
+    "repeat": 52,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 52,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-053",
+    "atom": "Ş",
+    "repeat": 53,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 53,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-054",
+    "atom": "Ş",
+    "repeat": 54,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 54,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-055",
+    "atom": "Ş",
+    "repeat": 55,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 55,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-056",
+    "atom": "Ş",
+    "repeat": 56,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 56,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-057",
+    "atom": "Ş",
+    "repeat": 57,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 57,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-058",
+    "atom": "Ş",
+    "repeat": 58,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 58,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-059",
+    "atom": "Ş",
+    "repeat": 59,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 59,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-060",
+    "atom": "Ş",
+    "repeat": 60,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 60,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-061",
+    "atom": "Ş",
+    "repeat": 61,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 61,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-062",
+    "atom": "Ş",
+    "repeat": 62,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 62,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-063",
+    "atom": "Ş",
+    "repeat": 63,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 63,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-064",
+    "atom": "Ş",
+    "repeat": 64,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 64,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-065",
+    "atom": "Ş",
+    "repeat": 65,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 65,
+    "expected_segments": 1
+  },
+  {
+    "name": "ucs2-reserve5-066",
+    "atom": "Ş",
+    "repeat": 66,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 66,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-067",
+    "atom": "Ş",
+    "repeat": 67,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 67,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-068",
+    "atom": "Ş",
+    "repeat": 68,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 68,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-069",
+    "atom": "Ş",
+    "repeat": 69,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 69,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-070",
+    "atom": "Ş",
+    "repeat": 70,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 70,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-071",
+    "atom": "Ş",
+    "repeat": 71,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 71,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-072",
+    "atom": "Ş",
+    "repeat": 72,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 72,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-073",
+    "atom": "Ş",
+    "repeat": 73,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 73,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-074",
+    "atom": "Ş",
+    "repeat": 74,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 74,
+    "expected_segments": 2
+  },
+  {
+    "name": "ucs2-reserve5-075",
+    "atom": "Ş",
+    "repeat": 75,
+    "reserved": 5,
+    "expected_encoding": "ucs2",
+    "expected_units": 75,
+    "expected_segments": 2
+  }
+]

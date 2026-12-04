@@ -1,0 +1,45 @@
+# Supply the same reviewed eight per-service repositories/digests as primary in
+# the site layer. This authoritative overlay changes activation and projections,
+# not release artifact identity.
+global:
+  environment: production-dr
+  siteRole: warm_standby
+  activationStage: standby
+  externalSideEffectsEnabled: false
+  globalKillSwitch: true
+  providerKillSwitch: true
+
+providerCredentialsSecretRef:
+  name: ""
+  rootCAKey: ""
+
+webhookSigningSecretRef:
+  name: ""
+
+# The reviewed DR site file must supply the public-only web runtime ConfigMap.
+# It must also supply standbyDatabaseSecretRef.name for the dedicated
+# svc_standby_readiness login. values-dr.yaml deliberately does not erase
+# either site-specific reference.
+
+warmStandby:
+  webReplicas: 1
+  providerGatewayReplicas: 1
+
+components:
+  control-api: {replicas: 0, runtimeSecretRef: {name: ""}}
+  message-api: {replicas: 0, runtimeSecretRef: {name: ""}}
+  web: {replicas: 0, runtimeSecretRef: {name: ""}}
+  provider-canary: {replicas: 0, runtimeSecretRef: {name: ""}}
+  provider-gateway: {replicas: 0, runtimeSecretRef: {name: ""}}
+  smpp-server: {replicas: 0, runtimeSecretRef: {name: ""}}
+  integration-gateway: {replicas: 0, runtimeSecretRef: {name: ""}}
+  media-gateway: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-outbox: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-compliance: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-quote: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-routing: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-archive: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-scheduler: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-webhook: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-finance: {replicas: 0, runtimeSecretRef: {name: ""}}
+  pipeline-reporting: {replicas: 0, runtimeSecretRef: {name: ""}}

@@ -1,0 +1,7 @@
+{
+  "annotations":{"list":[]},"editable":false,"graphTooltip":1,"id":null,"links":[],"liveNow":false,
+  "panels":[
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(rate(sms_provider_submit_total[5m])) by (provider_id,result)","legendFormat":"{{provider_id}} {{result}}","range":true,"refId":"A"}],"title":"Provider submit outcomes","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"short"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"calcs":["lastNotNull"],"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}},"targets":[{"editorMode":"code","expr":"sum(increase(sms_provider_duplicate_risk_total[5m])) by (provider_id)","legendFormat":"{{provider_id}}","range":true,"refId":"A"}],"title":"Possible duplicate effects (5m)","type":"timeseries"}
+  ],"refresh":"15s","schemaVersion":39,"tags":["sms-platform","provider"],"templating":{"list":[]},"time":{"from":"now-3h","to":"now"},"timezone":"browser","title":"03 Provider and Route","uid":"sms-provider-route","version":1
+}

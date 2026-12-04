@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms.local/contracts/events/campaign.run.requested.v1.schema.json",
+  "title": "campaign.run.requested v1",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "properties": {
+        "event_type": { "const": "campaign.run.requested" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "campaign_id",
+            "snapshot_id",
+            "schedule_id",
+            "scheduled_at",
+            "site_id",
+            "deployment_epoch"
+          ],
+          "properties": {
+            "campaign_id": { "type": "string", "format": "uuid" },
+            "snapshot_id": { "type": "string", "format": "uuid" },
+            "schedule_id": { "type": "string", "format": "uuid" },
+            "scheduled_at": { "type": "string", "format": "date-time" },
+            "site_id": { "type": "string", "format": "uuid" },
+            "deployment_epoch": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    }
+  ]
+}

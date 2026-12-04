@@ -1,0 +1,172 @@
+groups:
+  - name: sms-platform-p0
+    interval: 15s
+    rules:
+      - alert: SMSPlatformSplitBrain
+        expr: sum(sms_fencing_active_site) > 1
+        for: 15s
+        labels: {severity: P0, owner: platform-operations, status: planned-non-operational}
+        annotations:
+          summary: More than one site is authorized for external side effects
+          user_impact: Duplicate provider effects and financial corruption are possible
+          dashboard: /d/sms-primary-dr-backup
+          runbook: docs/runbooks/phase-8-dr-promotion.md
+          dimensions: site_id,deployment_epoch
+          escalation: immediate incident commander and provider kill switch
+      - alert: SMSPlatformDuplicateProviderEffectRisk
+        expr: increase(sms_provider_duplicate_risk_total[5m]) > 0
+        for: 0s
+        labels: {severity: P0, owner: messaging-platform}
+        annotations:
+          summary: Provider reconciliation detected a possible duplicate external effect
+          user_impact: A recipient may receive a business duplicate
+          dashboard: /d/sms-provider-route
+          runbook: docs/runbooks/provider-throttle-failover-smpp.md
+          dimensions: provider_id,site_id
+          escalation: immediate messaging and finance incident response
+      - alert: SMSPlatformLedgerIntegrityLoss
+        expr: max(abs(sms_ledger_projection_difference_minor_units)) > 0
+        for: 30s
+        labels: {severity: P0, owner: finance-platform, status: planned-non-operational}
+        annotations:
+          summary: Ledger projection differs from append-only entries
+          user_impact: Wallet balance and invoice accuracy cannot be trusted
+          dashboard: /d/sms-billing-ledger
+          runbook: docs/runbooks/finance-reconciliation.md
+          dimensions: tenant_token,currency
+          escalation: immediately freeze billing captures and page finance
+      - alert: SMSPlatformActiveDataLeak
+        expr: increase(sms_security_data_leak_events_total[1m]) > 0
+        for: 0s
+        labels: {severity: P0, owner: security, status: planned-non-operational}
+        annotations:
+          summary: Tenant isolation or sensitive-data disclosure control reported a breach
+          user_impact: Confidential tenant data may be exposed
+          dashboard: /d/sms-release-security
+          runbook: docs/runbooks/tenant-data-leak-abuse.md
+          dimensions: tenant_token,service,site_id
+          escalation: immediate security incident commander and containment
+  - name: sms-platform-p1-p2-p3
+    interval: 30s
+    rules:
+      - alert: SMSPlatformMessageAcceptanceUnavailable
+        expr: (min_over_time(sms_service_ready{service="message-api"}[2m]) < 1) or absent_over_time(sms_service_ready{service="message-api"}[2m])
+        for: 2m
+        labels: {severity: P1, owner: messaging-platform}
+        annotations:
+          summary: Message acceptance is unavailable
+          user_impact: New message requests are rejected or time out
+          dashboard: /d/sms-slo-error-budget
+          runbook: docs/runbooks/api-outbox-redpanda-outage.md
+          dimensions: service,site_id
+          escalation: page primary on-call within five minutes
+      - alert: SMSPlatformPostgresPrimaryUnavailable
+        expr: min_over_time(sms_postgres_primary_ready[1m]) < 1
+        for: 1m
+        labels: {severity: P1, owner: database-operations, status: planned-non-operational}
+        annotations:
+          summary: The authoritative PostgreSQL primary is unavailable
+          user_impact: Tenant mutations and message acceptance cannot be proven durable
+          dashboard: /d/sms-postgres-supabase
+          runbook: docs/runbooks/postgres-wal-disk-pressure.md
+          dimensions: site_id,cluster
+          escalation: page database and platform incident commanders immediately
+      - alert: SMSPlatformAllRoutesClosed
+        expr: max(sms_routes_open) < 1
+        for: 2m
+        labels: {severity: P1, owner: messaging-platform, status: planned-non-operational}
+        annotations:
+          summary: No approved provider route is available
+          user_impact: Accepted messages cannot begin provider submission
+          dashboard: /d/sms-provider-route
+          runbook: docs/runbooks/provider-throttle-failover-smpp.md
+          dimensions: site_id,country,message_class
+          escalation: page messaging and provider operations within five minutes
+      - alert: SMSPlatformReplicationRPOThreat
+        expr: max(sms_postgres_replication_lag_seconds) > 60
+        for: 30s
+        labels: {severity: P1, owner: database-operations, status: planned-non-operational}
+        annotations:
+          summary: PostgreSQL replication lag exceeds the contractual RPO
+          user_impact: A primary loss may exceed sixty seconds of data loss
+          dashboard: /d/sms-primary-dr-backup
+          runbook: docs/runbooks/postgres-wal-disk-pressure.md
+          dimensions: site_id,replica
+          escalation: page database and DR owners immediately
+      - alert: SMSPlatformProviderUnavailable
+        expr: sum(rate(sms_provider_submit_total{result=~"retryable_failure|unknown"}[5m])) by (provider_id) > 10
+        for: 5m
+        labels: {severity: P2, owner: messaging-platform}
+        annotations:
+          summary: A provider route has sustained retryable or unknown submits
+          user_impact: Delivery is delayed and reconciliation load is increasing
+          dashboard: /d/sms-provider-route
+          runbook: docs/runbooks/provider-throttle-failover-smpp.md
+          dimensions: provider_id,site_id
+          escalation: notify provider operations within fifteen minutes
+      - alert: SMSPlatformUnknownSchemaMajorDeadLetter
+        expr: increase(sms_event_dead_letter_total{consumer="provider_dispatch",failure_class="unknown_schema_major"}[5m]) > 0
+        for: 0s
+        labels: {severity: P2, owner: messaging-platform}
+        annotations:
+          summary: Provider dispatch rejected an event with an unknown schema major
+          user_impact: The affected message remains durably quarantined and is not submitted
+          dashboard: /d/sms-message-pipeline
+          runbook: docs/runbooks/event-schema-dlq.md
+          dimensions: consumer,failure_class
+          escalation: notify messaging on-call and event-contract owner within fifteen minutes
+      - alert: SMSPlatformPipelineLagHigh
+        expr: max(sms_outbox_oldest_age_seconds) > 120
+        for: 5m
+        labels: {severity: P2, owner: messaging-platform, status: planned-non-operational}
+        annotations:
+          summary: Durable pipeline lag is above the operating threshold
+          user_impact: Accepted messages are delayed
+          dashboard: /d/sms-message-pipeline
+          runbook: docs/runbooks/api-outbox-redpanda-outage.md
+          dimensions: topic,consumer_group,site_id
+          escalation: notify messaging on-call within fifteen minutes
+      - alert: SMSPlatformBackupStale
+        expr: max(sms_backup_age_seconds) > 86400
+        for: 15m
+        labels: {severity: P2, owner: database-operations, status: planned-non-operational}
+        annotations:
+          summary: The latest verified backup is older than twenty-four hours
+          user_impact: Restore point freshness is outside the operating objective
+          dashboard: /d/sms-primary-dr-backup
+          runbook: docs/runbooks/backup-restore.md
+          dimensions: site_id,backup_class
+          escalation: notify database and DR owners within fifteen minutes
+      - alert: SMSPlatformIYSOrKEPUnavailable
+        expr: sum(rate(sms_integration_requests_total{integration=~"iys|kep",result="failure"}[10m])) by (integration,site_id) > 0.1
+        for: 10m
+        labels: {severity: P2, owner: compliance-platform}
+        annotations:
+          summary: A mandatory IYS or KEP integration has sustained failures
+          user_impact: Commercial sends or legal evidence delivery may remain fail-closed
+          dashboard: /d/sms-compliance-evidence
+          runbook: docs/runbooks/iys-outage-bulk-ret.md
+          dimensions: integration,site_id
+          escalation: notify compliance and integration owners within fifteen minutes
+      - alert: SMSPlatformCertificateExpiring
+        expr: min(sms_certificate_expiry_seconds) < 2592000
+        for: 1h
+        labels: {severity: P3, owner: security, status: planned-non-operational}
+        annotations:
+          summary: A platform certificate expires in less than thirty days
+          user_impact: Future service or provider connectivity interruption is possible
+          dashboard: /d/sms-release-security
+          runbook: docs/runbooks/certificate-key-api-key-rotation.md
+          dimensions: certificate_name,service,site_id
+          escalation: create a tracked rotation task within one business day
+      - alert: SMSPlatformCapacityHeadroomLow
+        expr: max(sms_capacity_utilization_ratio) by (resource,site_id) > 0.8
+        for: 30m
+        labels: {severity: P3, owner: platform-operations, status: planned-non-operational}
+        annotations:
+          summary: Sustained capacity utilization leaves less than twenty percent headroom
+          user_impact: A future traffic peak may trigger controlled backpressure
+          dashboard: /d/sms-slo-error-budget
+          runbook: docs/runbooks/api-outbox-redpanda-outage.md
+          dimensions: resource,site_id
+          escalation: create a capacity remediation task within one business day

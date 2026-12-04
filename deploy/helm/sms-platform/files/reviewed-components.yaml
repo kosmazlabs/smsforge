@@ -1,0 +1,210 @@
+# Immutable workload contracts reviewed with the chart. Site values may change
+# only replicas and runtimeSecretRef; templates compare every other field to
+# this packaged file before rendering any Kubernetes object.
+control-api:
+  enabled: true
+  image: control-api
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: api
+  port: 8081
+  publicIngress: true
+  sideEffect: false
+  providerCredentials: false
+  dependencies: [database, redis, s3, otel, epochAuthority]
+message-api:
+  enabled: true
+  image: message-api
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: api
+  port: 8082
+  publicIngress: true
+  sideEffect: false
+  providerCredentials: false
+  providerPayloadKey: true
+  dependencies: [database, redis, redpanda, otel, epochAuthority]
+web:
+  enabled: true
+  image: web
+  command: ["/usr/bin/nginx"]
+  args: ["-g", "daemon off;"]
+  mode: ""
+  activationStage: api
+  port: 8080
+  publicIngress: true
+  sideEffect: false
+  providerCredentials: false
+  dependencies: [otel]
+provider-canary:
+  enabled: true
+  image: provider-gateway
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: provider-canary
+  port: 8084
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: true
+  dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+provider-gateway:
+  enabled: true
+  image: provider-gateway
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: provider
+  port: 8084
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: true
+  dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+smpp-server:
+  enabled: true
+  image: smpp-server
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: provider
+  port: 8085
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  providerPayloadKey: true
+  dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+integration-gateway:
+  enabled: true
+  image: integration-gateway
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: provider
+  port: 8086
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [redis, s3, otel, epochAuthority, allowedGateway]
+media-gateway:
+  enabled: true
+  image: media-gateway
+  command: ["/app/service"]
+  args: []
+  mode: ""
+  activationStage: async
+  port: 8087
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redpanda, otel, epochAuthority, allowedGateway]
+pipeline-outbox:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: outbox
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redpanda, otel, epochAuthority]
+pipeline-compliance:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: compliance
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+pipeline-quote:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: quote
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: false
+  providerCredentials: false
+  dependencies: [database, redis, redpanda, otel, epochAuthority]
+pipeline-routing:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: routing
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  providerPayloadKey: true
+  dependencies: [database, redis, redpanda, otel, epochAuthority]
+pipeline-archive:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: archive
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redpanda, s3, otel, epochAuthority]
+pipeline-scheduler:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: scheduler
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redis, redpanda, otel, epochAuthority]
+pipeline-webhook:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: webhook
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+pipeline-finance:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: billing
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redis, redpanda, s3, otel, epochAuthority, allowedGateway]
+pipeline-reporting:
+  enabled: true
+  image: pipeline-worker
+  command: ["/app/service"]
+  args: []
+  mode: report
+  activationStage: async
+  port: 8083
+  publicIngress: false
+  sideEffect: true
+  providerCredentials: false
+  dependencies: [database, redpanda, clickhouse, s3, otel, epochAuthority]

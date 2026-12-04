@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-and-lint:
+    name: Security, Leak Gate & Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run zero-leak OSS hygiene check
+        run: bash scripts/oss-leak-check.sh
+
+      - name: Install Python validation packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes python3-jsonschema python3-yaml
+
+      - name: Run static and structured lint
+        run: make lint
+
+      - name: Validate OpenAPI, AsyncAPI, and webhook contracts
+        run: python3 scripts/validate-contracts.py
+
+      - name: Scan repository for secrets (Gitleaks)
+        uses: gitleaks/gitleaks-action@cb7149b3d59c9c87195297974f959573895d1e5d # v2.3.7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan dependencies for HIGH/CRITICAL vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@b6643a29fcbd7f34b6997bc69f23284015e9c757 # 0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+  backend-go:
+    name: Go Backend (Vet, Race Tests, Golden Vectors)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Go
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Verify gofmt formatting
+        run: |
+          unformatted="$(gofmt -l cmd internal)"
+          if [ -n "$unformatted" ]; then
+            printf 'Unformatted Go files:\n%s\n' "$unformatted" >&2
+            exit 1
+          fi
+
+      - name: Run go vet
+        run: go vet -mod=vendor ./...
+
+      - name: Run Go race tests
+        run: go test -mod=vendor -race ./...
+
+      - name: Run SMS encoding golden vectors
+        run: go test -mod=vendor -v ./internal/smsencoding/...
+
+      - name: Build all core binaries
+        run: |
+          for svc in control-api message-api pipeline-worker provider-gateway smpp-server integration-gateway smsforge-cli; do
+            go build -mod=vendor -o "/tmp/smsforge-${svc}" "./cmd/${svc}"
+          done
+
+  frontend-web:
+    name: Web Console (Typecheck, Vitest, Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+
+      - name: Enable Corepack and pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.23.0 --activate
+
+      - name: Install web dependencies
+        run: pnpm install --frozen-lockfile --filter @sms-platform/web...
+
+      - name: Typecheck web console
+        run: pnpm --filter @sms-platform/web typecheck
+
+      - name: Run web unit and component tests
+        run: pnpm --filter @sms-platform/web test
+
+      - name: Build production web bundle
+        run: pnpm --filter @sms-platform/web build
+
+  postgres-rls-and-auth:
+    name: PostgreSQL 17 Migrations, FORCE-RLS & GoTrue Auth E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run all migrations, N-1 upgrade, and 170 FORCE-RLS attack suites
+        run: bash scripts/test-rls.sh
+
+      - name: Run real GoTrue + PostgreSQL 17 + Go Auth runtime acceptance
+        run: RLS_AUTH_E2E=only bash scripts/test-rls.sh
+
+  docker-build:
+    name: Quickstart Compose & Image Build Verification
+    needs:
+      - security-and-lint
+      - backend-go
+      - frontend-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Validate Quickstart docker-compose.yml
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Build core backend images
+        run: |
+          for svc in control-api message-api pipeline-worker provider-gateway smpp-server smsforge-cli; do
+            docker build -f deploy/compose/Dockerfile.backend --build-arg "SERVICE=${svc}" -t "smsforge/${svc}:ci" .
+          done
+
+      - name: Build web console image
+        run: docker build -f deploy/compose/Dockerfile.web -t smsforge/web:ci .

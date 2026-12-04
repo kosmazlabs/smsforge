@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sms-platform.local/contracts/events/reporting.export_completed.v1.schema.json",
+  "title": "Reporting export completed v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "deployment_id", "tenant_id", "aggregate_id", "correlation_id", "occurred_at", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_type": {"const": "reporting.export_completed"},
+    "schema_version": {"const": 1},
+    "deployment_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "aggregate_id": {"type": "string", "format": "uuid"},
+    "correlation_id": {"type": "string", "format": "uuid"},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_id", "content_sha256", "format", "delivery_ready"],
+      "properties": {
+        "object_id": {"type": "string", "format": "uuid"},
+        "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "format": {"enum": ["csv", "xlsx", "pdf", "parquet"]},
+        "delivery_ready": {"const": true}
+      }
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/dialogic-customer-authority-runtime-decision-v2.schema.json",
+  "title": "Dialogic customer authority runtime decision v2",
+  "description": "Short-lived signed runtime-v2 decision bound to one manifest, one current revocation snapshot, one exact runtime binding, one deployment epoch and one closed use. A conforming runtime still has to verify every signature/digest/time/sequence relation and linearize an allow decision with revocation across the protected effect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["unsigned_envelope", "signature"],
+  "properties": {
+    "unsigned_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "format_version",
+        "decision_id",
+        "decision_sequence",
+        "nonce",
+        "customer_id",
+        "deployment_id",
+        "site_id",
+        "deployment_epoch",
+        "environment",
+        "authority_snapshot_id",
+        "manifest",
+        "revocation_snapshot",
+        "runtime_binding_digest_profile",
+        "runtime_binding_sha256",
+        "use",
+        "selected_authority",
+        "authorization_result",
+        "validity",
+        "lease_policy",
+        "secret_and_payload_policy",
+        "signing"
+      ],
+      "properties": {
+        "schema": {"const": "sms.dialogic.customer-authority-runtime-decision.v2"},
+        "format_version": {"const": 2},
+        "decision_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "decision_sequence": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "nonce": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/nonce"
+        },
+        "customer_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "deployment_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "site_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+        },
+        "deployment_epoch": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+        },
+        "environment": {"const": "production"},
+        "authority_snapshot_id": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+        },
+        "manifest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_id",
+            "manifest_envelope_digest_profile",
+            "manifest_envelope_sha256",
+            "manifest_version",
+            "manifest_revision",
+            "authority_sequence",
+            "trust_bundle_id",
+            "trust_bundle_digest_profile",
+            "trust_bundle_sha256",
+            "expires_at"
+          ],
+          "properties": {
+            "manifest_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+            },
+            "manifest_envelope_digest_profile": {"const": "sha-256-rfc8785-jcs-complete-signed-envelope-v1"},
+            "manifest_envelope_sha256": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256",
+              "description": "SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete signed manifest envelope."
+            },
+            "manifest_version": {"const": 2},
+            "manifest_revision": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "authority_sequence": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "trust_bundle_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/identifier"
+            },
+            "trust_bundle_digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+            "trust_bundle_sha256": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+            },
+            "expires_at": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+            }
+          }
+        },
+        "revocation_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revocation_snapshot_id",
+            "revocation_snapshot_envelope_digest_profile",
+            "revocation_snapshot_envelope_sha256",
+            "sequence",
+            "next_update",
+            "expires_at"
+          ],
+          "properties": {
+            "revocation_snapshot_id": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/canonicalUUID"
+            },
+            "revocation_snapshot_envelope_digest_profile": {"const": "sha-256-rfc8785-jcs-complete-signed-envelope-v1"},
+            "revocation_snapshot_envelope_sha256": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256",
+              "description": "SHA-256 over RFC 8785 JCS UTF-8 bytes of the complete signed revocation snapshot envelope."
+            },
+            "sequence": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/safePositiveInteger"
+            },
+            "next_update": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+            },
+            "expires_at": {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/utcTimestamp"
+            }
+          }
+        },
+        "runtime_binding_digest_profile": {"const": "sha-256-rfc8785-jcs-v1"},
+        "runtime_binding_sha256": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/sha256"
+        },
+        "use": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/runtimeUse"
+        },
+        "selected_authority": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/authorityProfile"
+            }
+          ]
+        },
+        "authorization_result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "reason_code"],
+          "properties": {
+            "outcome": {"enum": ["allow", "deny"]},
+            "reason_code": {
+              "oneOf": [
+                {"type": "null"},
+                {
+                  "enum": [
+                    "manifest_invalid",
+                    "revocation_stale",
+                    "revoked",
+                    "runtime_binding_mismatch",
+                    "use_not_authorized",
+                    "deployment_epoch_mismatch",
+                    "expired",
+                    "internal_error"
+                  ]
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"outcome": {"const": "allow"}}, "required": ["outcome"]},
+              "then": {"properties": {"reason_code": {"type": "null"}}},
+              "else": {
+                "properties": {
+                  "reason_code": {
+                    "enum": [
+                      "manifest_invalid",
+                      "revocation_stale",
+                      "revoked",
+                      "runtime_binding_mismatch",
+                      "use_not_authorized",
+                      "deployment_epoch_mismatch",
+                      "expired",
+                      "internal_error"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "validity": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/decisionValidity"
+        },
+        "lease_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grant_rule",
+            "scope",
+            "reuse_policy",
+            "decision_high_water_scope",
+            "decision_high_water_rule",
+            "decision_publication_rule",
+            "linearization",
+            "revocation_barrier",
+            "release",
+            "transition_publication"
+          ],
+          "properties": {
+            "grant_rule": {"const": "allow-outcome-only"},
+            "scope": {"const": "exact-binding-exact-use-bounded-validity-window"},
+            "reuse_policy": {"const": "reuse-only-while-current-unrevoked-and-before-parent-or-decision-expiry"},
+            "decision_high_water_scope": {"const": "customer_id+deployment_id+site_id+environment+use"},
+            "decision_high_water_rule": {"const": "reject-lower-or-equal-sequence-substitution-allow-exact-high-water-replay"},
+            "decision_publication_rule": {"const": "verify-and-persist-or-match-exact-decision-high-water-before-authorize"},
+            "linearization": {"const": "hold-through-final-external-or-durable-effect"},
+            "revocation_barrier": {"const": "no-new-old-snapshot-lease-after-barrier-start"},
+            "release": {"const": "exactly-once-on-success-error-or-cancellation"},
+            "transition_publication": {"const": "after-all-prior-leases-drain"}
+          }
+        },
+        "secret_and_payload_policy": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/secretAndPayloadPolicy"
+        },
+        "signing": {
+          "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/signingProfile"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"use": {"const": "runtime_binding"}},
+            "required": ["use"]
+          },
+          "then": {"properties": {"selected_authority": {"type": "null"}}},
+          "else": {
+            "properties": {
+              "selected_authority": {
+                "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/authorityProfile"
+              }
+            }
+          }
+        }
+      ],
+      "description": "The runtime must enforce exact equality of all manifest, revocation, binding, identity, epoch and selected-authority references. It may acquire an effect lease only for an allow result that is current under its own clock and the persisted revocation high-water mark."
+    },
+    "signature": {
+      "$ref": "dialogic-customer-authority-runtime-v2-definitions.schema.json#/$defs/ed25519Signature"
+    }
+  }
+}

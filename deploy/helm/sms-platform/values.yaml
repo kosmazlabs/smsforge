@@ -1,0 +1,431 @@
+global:
+  environment: production-primary
+  siteRole: primary
+  siteID: ""
+  deploymentID: ""
+  appVersion: ""
+  jurisdictionProfile: TR
+  activationStage: database
+  deploymentEpoch: ""
+  expectedMigrationVersion: ""
+  expectedRLSMigrationChecksum: ""
+  externalSideEffectsEnabled: false
+  globalKillSwitch: true
+  providerKillSwitch: true
+  telemetryTraceSampleRatio: 0.1
+  telemetryMetricExportIntervalMilliseconds: 15000
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
+  terminationGracePeriodSeconds: 60
+
+images:
+  control-api:
+    repository: ""
+    digest: ""
+  integration-gateway:
+    repository: ""
+    digest: ""
+  media-gateway:
+    repository: ""
+    digest: ""
+  message-api:
+    repository: ""
+    digest: ""
+  pipeline-worker:
+    repository: ""
+    digest: ""
+  provider-gateway:
+    repository: ""
+    digest: ""
+  smpp-server:
+    repository: ""
+    digest: ""
+  web:
+    repository: ""
+    digest: ""
+
+providerCredentialsSecretRef:
+  name: ""
+  key: PROVIDER_CREDENTIAL_REF
+  rootCAKey: ""
+
+webhookSigningSecretRef:
+  name: ""
+
+webRuntimeConfigMapRef:
+  name: ""
+  key: runtime-config.json
+
+# This closed allowlist is used only while SITE_ROLE=warm_standby. Primary
+# scaling remains under components.*.replicas; restore renders both values at 0.
+warmStandby:
+  webReplicas: 0
+  providerGatewayReplicas: 0
+
+# Dedicated login credential for the passive provider readiness process. The
+# Secret must contain only the svc_standby_readiness connection URL under the
+# immutable key below; primary and restore renders forbid a reference.
+standbyDatabaseSecretRef:
+  name: ""
+  key: STANDBY_DATABASE_URL
+
+podDefaults:
+  tmpSizeLimit: 256Mi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  topologyKey: topology.kubernetes.io/zone
+  revisionHistoryLimit: 3
+
+probes:
+  startup:
+    path: /health/live
+    failureThreshold: 30
+    periodSeconds: 5
+  readiness:
+    path: /health/ready
+    failureThreshold: 3
+    periodSeconds: 5
+  liveness:
+    path: /health/live
+    failureThreshold: 3
+    periodSeconds: 10
+
+network:
+  ingressController:
+    namespaceLabels:
+      kubernetes.io/metadata.name: ingress-system
+    podLabels:
+      app.kubernetes.io/component: ingress-gateway
+  dns:
+    namespaceLabels:
+      kubernetes.io/metadata.name: kube-system
+    podLabels:
+      k8s-app: kube-dns
+  externalDependencies:
+    database:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [5432]
+      secretRef:
+        name: ""
+        key: DATABASE_URL
+    redis:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [6379]
+      secretRef:
+        name: ""
+        key: REDIS_URL
+    redpanda:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [9093]
+      secretRef:
+        name: ""
+        key: REDPANDA_BROKERS
+    clickhouse:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [9440]
+      secretRef:
+        name: ""
+        key: CLICKHOUSE_DSN
+    s3:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [443]
+      secretRef:
+        name: ""
+        key: S3_ENDPOINT
+    otel:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [4318]
+      secretRef:
+        name: ""
+        key: OTEL_EXPORTER_OTLP_ENDPOINT
+    epochAuthority:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [443]
+      secretRef:
+        name: ""
+        key: DEPLOYMENT_EPOCH_SOURCE
+    allowedGateway:
+      release: ""
+      artifactDigest: ""
+      configurationChecksum: ""
+      readinessEvidenceRef: ""
+      cidrs: []
+      ports: [443]
+
+components:
+  control-api:
+    enabled: true
+    image: control-api
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 2
+    activationStage: api
+    port: 8081
+    publicIngress: true
+    sideEffect: false
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, s3, otel, epochAuthority]
+  message-api:
+    enabled: true
+    image: message-api
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 3
+    activationStage: api
+    port: 8082
+    publicIngress: true
+    sideEffect: false
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    providerPayloadKey: true
+    dependencies: [database, redis, redpanda, otel, epochAuthority]
+  web:
+    enabled: true
+    image: web
+    command: ["/usr/bin/nginx"]
+    args: ["-g", "daemon off;"]
+    mode: ""
+    replicas: 2
+    activationStage: api
+    port: 8080
+    publicIngress: true
+    sideEffect: false
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [otel]
+  provider-canary:
+    enabled: true
+    image: provider-gateway
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 1
+    activationStage: provider-canary
+    port: 8084
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: true
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+  provider-gateway:
+    enabled: true
+    image: provider-gateway
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 3
+    activationStage: provider
+    port: 8084
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: true
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+  smpp-server:
+    enabled: true
+    image: smpp-server
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 2
+    activationStage: provider
+    port: 8085
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    providerPayloadKey: true
+    dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+  integration-gateway:
+    enabled: true
+    image: integration-gateway
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    replicas: 2
+    activationStage: provider
+    port: 8086
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [redis, s3, otel, epochAuthority, allowedGateway]
+  media-gateway:
+    enabled: true
+    image: media-gateway
+    command: ["/app/service"]
+    args: []
+    mode: ""
+    # The artifact and immutable topology are inventoried, but the production
+    # command deliberately does not register active or integrity-only ports yet.
+    replicas: 0
+    activationStage: async
+    port: 8087
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redpanda, otel, epochAuthority, allowedGateway]
+  pipeline-outbox:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: outbox
+    replicas: 3
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redpanda, otel, epochAuthority]
+  pipeline-compliance:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: compliance
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+  pipeline-quote:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: quote
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: false
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority]
+  pipeline-routing:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: routing
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    providerPayloadKey: true
+    dependencies: [database, redis, redpanda, otel, epochAuthority]
+  pipeline-archive:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: archive
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redpanda, s3, otel, epochAuthority]
+  pipeline-scheduler:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: scheduler
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority]
+  pipeline-webhook:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: webhook
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, otel, epochAuthority, allowedGateway]
+  pipeline-finance:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: billing
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redis, redpanda, s3, otel, epochAuthority, allowedGateway]
+  pipeline-reporting:
+    enabled: true
+    image: pipeline-worker
+    command: ["/app/service"]
+    args: []
+    mode: report
+    replicas: 2
+    activationStage: async
+    port: 8083
+    publicIngress: false
+    sideEffect: true
+    providerCredentials: false
+    runtimeSecretRef: {name: ""}
+    dependencies: [database, redpanda, clickhouse, s3, otel, epochAuthority]
