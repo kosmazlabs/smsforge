@@ -125,11 +125,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Pull pinned PostgreSQL, GoTrue, and Go images
+      - name: Pull pinned PostgreSQL, GoTrue, Go, and Node images
         run: |
           docker pull supabase/postgres:17.6.1.136
           docker pull supabase/gotrue:v2.189.0
           docker pull golang:1.26.7-bookworm
+          docker pull node:24.19.0-bookworm-slim
 
       - name: Run all migrations, N-1 upgrade, and 170 FORCE-RLS attack suites
         run: bash scripts/test-rls.sh
