@@ -149,7 +149,7 @@ curl -sS -X POST http://localhost:8080/v1/messages/preview \
 ```bash
 curl -sS -X POST http://localhost:8080/v1/messages \
   -H "Authorization: Bearer $API_KEY" \
-  -H "Idempotency-Key: order-84920-notify-v1" \
+  -H "Idempotency-Key: <UNIQUE_REQUEST_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "brand_id": "<BRAND_UUID>",
@@ -168,7 +168,7 @@ curl -sS -X POST http://localhost:8080/v1/messages \
 ```bash
 curl -sS -X POST http://localhost:8080/v1/campaigns \
   -H "Authorization: Bearer $API_KEY" \
-  -H "Idempotency-Key: spring-launch-2026-01" \
+  -H "Idempotency-Key: <UNIQUE_CAMPAIGN_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Product Launch Announcement",

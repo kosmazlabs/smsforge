@@ -38,8 +38,8 @@ jobs:
 
       - name: Scan repository for secrets (Gitleaks OSS CLI)
         run: |
-          docker run --rm -v "${{ github.workspace }}:/src:ro" zricethezav/gitleaks:v8.24.3 \
-            detect --source /src --config /src/.gitleaks.toml --redact --exit-code 1
+          docker run --rm --workdir /src -v "${{ github.workspace }}:/src:ro" zricethezav/gitleaks:v8.30.1 \
+            dir /src --config /src/.gitleaks.toml --no-banner --no-color --redact --exit-code 1
 
       - name: Scan dependencies for HIGH/CRITICAL vulnerabilities (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
