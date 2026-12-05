@@ -248,14 +248,30 @@ type Repository interface {
 }
 
 type Service struct {
-	sendGate  SendGatePort
-	consent   ConsentPort
-	quotes    QuotePort
-	balance   BalancePort
-	protector ProtectionPort
-	ids       IDPort
-	clock     Clock
-	store     Repository
+	sendGate            SendGatePort
+	consent             ConsentPort
+	quotes              QuotePort
+	balance             BalancePort
+	protector           ProtectionPort
+	ids                 IDPort
+	clock               Clock
+	store               Repository
+	jurisdictionProfile string
+}
+
+// SetJurisdictionProfile configures recipient phone normalization ("INTL" for
+// international E.164, or "TR" for Turkish national/mobile normalization).
+func (service *Service) SetJurisdictionProfile(profile string) {
+	if service != nil {
+		service.jurisdictionProfile = strings.ToUpper(strings.TrimSpace(profile))
+	}
+}
+
+func normalizeRecipientMSISDN(jurisdictionProfile, msisdn string) (string, error) {
+	if strings.EqualFold(strings.TrimSpace(jurisdictionProfile), "INTL") {
+		return smsencoding.NormalizeE164(msisdn)
+	}
+	return smsencoding.NormalizeTR(msisdn, smsencoding.PhoneOptions{MobileOnly: true})
 }
 
 func NewService(sendGate SendGatePort, consent ConsentPort, quotes QuotePort, balance BalancePort, protector ProtectionPort, ids IDPort, clock Clock, store Repository) (*Service, error) {
@@ -317,7 +333,7 @@ func (service *Service) Submit(ctx context.Context, command SubmitCommand) (resp
 	var totalSegments int64
 	for index, input := range command.Submission.Recipients {
 		items[index] = ResponseItem{Index: index, Status: "rejected", Rejection: rejection("INVALID_RECIPIENT")}
-		e164, normalizeErr := smsencoding.NormalizeTR(input.MSISDN, smsencoding.PhoneOptions{MobileOnly: true})
+		e164, normalizeErr := normalizeRecipientMSISDN(service.jurisdictionProfile, input.MSISDN)
 		if normalizeErr != nil {
 			continue
 		}

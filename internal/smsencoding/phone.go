@@ -71,3 +71,42 @@ func NormalizeTR(input string, options PhoneOptions) (string, error) {
 	}
 	return "+90" + value, nil
 }
+
+// NormalizeE164 converts an international E.164 phone number (leading '+' or
+// '00' followed by 7-15 digits with a non-zero country calling code) to
+// canonical "+<digits>" form. Presentation-only separators are stripped;
+// alphabetic characters, extensions, and out-of-range lengths fail closed.
+func NormalizeE164(input string) (string, error) {
+	if len(input) == 0 {
+		return "", ErrInvalidPhone
+	}
+	if len(input) > MaxPhoneInputBytes {
+		return "", ErrPhoneTooLong
+	}
+	input = strings.TrimSpace(input)
+	var digits strings.Builder
+	plusSeen := false
+	for index, character := range input {
+		switch {
+		case character >= '0' && character <= '9':
+			digits.WriteRune(character)
+		case character == '+' && index == 0:
+			plusSeen = true
+		case character == ' ' || character == '-' || character == '(' || character == ')' || character == '.':
+		default:
+			return "", ErrInvalidPhone
+		}
+	}
+	value := digits.String()
+	if !plusSeen {
+		if strings.HasPrefix(value, "00") {
+			value = strings.TrimPrefix(value, "00")
+		} else {
+			return "", ErrInvalidPhone
+		}
+	}
+	if len(value) < 7 || len(value) > 15 || value[0] < '1' || value[0] > '9' {
+		return "", ErrInvalidPhone
+	}
+	return "+" + value, nil
+}

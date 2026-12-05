@@ -43,6 +43,32 @@ if [ "$has_p5_perms" = "0" ]; then
   psql -X --no-psqlrc -v ON_ERROR_STOP=1 -q -f /workspace/supabase/seeds/220_phase5_system_role_permissions.sql
 fi
 
+# Ensure migration-added tenant permissions (e.g. message.read, message.send)
+# are linked to system tenant roles seeded by 000_reference.sql.
+psql -X --no-psqlrc -v ON_ERROR_STOP=1 -q <<'SQL'
+INSERT INTO iam.role_permissions (role_id, permission_id)
+SELECT role.id, permission.id
+  FROM iam.roles AS role
+ CROSS JOIN iam.permissions AS permission
+ WHERE role.code = 'tenant_owner'
+   AND role.tenant_id IS NULL
+   AND role.is_system
+   AND role.status = 'active'
+   AND permission.scope = 'tenant'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO iam.role_permissions (role_id, permission_id)
+SELECT role.id, permission.id
+  FROM iam.roles AS role
+  JOIN iam.permissions AS permission
+    ON permission.code IN ('message.read', 'message.send')
+ WHERE role.code IN ('tenant_admin', 'tenant_operator')
+   AND role.tenant_id IS NULL
+   AND role.is_system
+   AND role.status = 'active'
+ON CONFLICT DO NOTHING;
+SQL
+
 if [ "${DEMO_SEED:-true}" = "true" ] && [ "${APP_ENV:-local}" = "local" ]; then
   echo "quickstart-init: applying idempotent INTL demo tenant seed..."
   psql -X --no-psqlrc -v ON_ERROR_STOP=1 -q -f /workspace/deploy/quickstart/seed-quickstart-intl.sql

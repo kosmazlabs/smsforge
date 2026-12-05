@@ -384,6 +384,39 @@ func TestCredentialFailureOccursBeforeSubmitAndDoesNotExposeSecret(t *testing.T)
 	}
 }
 
+func TestAllowedTenantIDEnforcesSingleTenantOutbound(t *testing.T) {
+	const (
+		tenantA = "a0000000-0000-4000-8000-00000000000a"
+		tenantB = "a0000000-0000-4000-8000-00000000000b"
+	)
+	fixture := newAdapterFixture(t, smppclient.StatusOK, false)
+	config := testAdapterConfig(fixture, &adapterPayloads{parts: 1})
+	config.AllowedTenantID = tenantA
+	adapter, err := New(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer adapter.Close()
+
+	// Cross-tenant attempt must fail closed before any payload resolution or wire I/O
+	otherAttempt := validAttempt(5)
+	otherAttempt.Meta.TenantID = tenantB
+	resOther, errOther := adapter.Submit(context.Background(), otherAttempt)
+	var adapterErr *core.AdapterError
+	if !errors.As(errOther, &adapterErr) || adapterErr.Code != provider.ErrorNoRoute ||
+		resOther.Outcome != provider.SubmitRejected || fixture.submitCount() != 0 {
+		t.Fatalf("cross-tenant SMPP submit must fail closed: res=%#v err=%#v submits=%d", resOther, errOther, fixture.submitCount())
+	}
+
+	// Bound tenant submits normally
+	ownAttempt := validAttempt(5)
+	ownAttempt.Meta.TenantID = tenantA
+	resOwn, errOwn := adapter.Submit(context.Background(), ownAttempt)
+	if errOwn != nil || resOwn.Outcome != provider.SubmitAccepted || fixture.submitCount() != 1 {
+		t.Fatalf("bound tenant SMPP submit failed: res=%#v err=%#v submits=%d", resOwn, errOwn, fixture.submitCount())
+	}
+}
+
 func allZero(value []byte) bool {
 	if len(value) == 0 {
 		return false

@@ -146,3 +146,43 @@ func TestGoTrueAdminClientCreateUser(t *testing.T) {
 		t.Fatalf("unexpected Authorization header: %q", gotAuthHeader)
 	}
 }
+
+func TestExecutePassesOptionalTenantOwnerMembership(t *testing.T) {
+	auth := &fakeAuthClient{userID: "70000000-0000-4000-8000-000000000099"}
+	store := &fakeStore{roleID: "20000000-0000-4000-8000-000000000301"}
+
+	res, err := Execute(t.Context(), auth, store, Options{
+		DeploymentID: "30000000-0000-4000-8000-000000000001",
+		TenantID:     "40000000-0000-4000-8000-00000000000a",
+		Email:        "admin@example.invalid",
+		Password:     "StrongInitialPassword#2026!",
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if res.TenantID != "40000000-0000-4000-8000-00000000000a" || res.TenantRoleCode != DefaultTenantRoleCode {
+		t.Fatalf("expected tenant_owner assignment, got %+v", res)
+	}
+	if store.lastRecord.TenantID != res.TenantID || store.lastRecord.TenantRoleCode != DefaultTenantRoleCode {
+		t.Fatalf("store did not receive tenant assignment: %+v", store.lastRecord)
+	}
+}
+
+func TestCreateAPIKeyOptionsFailsClosedOutsideLocalEnv(t *testing.T) {
+	opts := CreateAPIKeyOptions{
+		AppEnv:           "production-primary",
+		DeploymentID:     "30000000-0000-4000-8000-000000000001",
+		TenantID:         "40000000-0000-4000-8000-00000000000a",
+		ServiceAccountID: "50000000-0000-4000-8000-00000000000a",
+		APISecret:        "0123456789abcdef0123456789abcdef",
+		IncludeSendScope: true,
+	}
+	if _, _, err := opts.Validate(); !errors.Is(err, ErrLocalOnlyOperation) {
+		t.Fatalf("expected ErrLocalOnlyOperation outside local, got %v", err)
+	}
+	opts.AppEnv = "local"
+	scopes, cidrs, err := opts.Validate()
+	if err != nil || len(scopes) != 3 || len(cidrs) != len(DefaultLocalAPIKeyCIDRs) {
+		t.Fatalf("local validation failed: scopes=%v cidrs=%v err=%v", scopes, cidrs, err)
+	}
+}

@@ -118,14 +118,17 @@ docker compose run --rm smsforge-cli bootstrap-admin \
   --generate-password
 ```
 
-`bootstrap-admin` generates a strong one-time password (printed once on `stderr`), creates the initial platform owner with `password_change_required=true`, writes a redacted `auth.admin_bootstrapped` audit event, and refuses to run a second time (`already_bootstrapped`).
+`bootstrap-admin` generates a strong one-time password (printed once on `stderr`), creates the initial platform owner (and attaches it as `tenant_owner` of the local Quickstart `demo-tenant`) with `password_change_required=true`, writes a redacted `auth.admin_bootstrapped` audit event, and refuses to run a second time (`already_bootstrapped`).
 
-### 3. Sign in, create an API key, and send your first mock SMS
+### 3. Issue a local API key & send your first mock SMS
 
-1. Open the **Web Console** at <http://localhost:8080> (or your custom `HTTP_PORT`; switch live between **EN | TR** in the top bar).
-2. Sign in with `admin@example.com` and the generated password, complete initial password change & TOTP MFA enrollment.
-3. Open **Developers → API Keys** in the console and create a scoped API key under the seeded **`demo-api-sender`** service account (granting `messages.preview` and `messages.send`). Copy the returned key once into `$API_KEY`.
-4. Send a preview or transactional SMS against the seeded demo brand & approved `DEMO` sender ID:
+1. Open the **Web Console** at <http://localhost:8080> (or your custom `HTTP_PORT`; switch live between **EN | TR** in the top bar) and sign in with `admin@example.com` and the generated password.
+2. Issue a reveal-once Quickstart API key (`smsk_v1_...`) scoped to the seeded **`demo-api-sender`** service account (for local Quickstart testing; `--send` is strictly restricted to `APP_ENV=local`):
+   ```bash
+   API_KEY="$(docker compose --progress quiet run --rm --no-deps -T smsforge-cli create-api-key --send)"
+   ```
+   *(Read-only keys with `tenant.read` + `message.read` can also be created directly in the Web Console under **Developers → API Keys**.)*
+3. Send a segment preview or transactional SMS using the `X-API-Key` header and seeded demo UUIDs:
    - **Demo Brand UUID:** `80000000-0000-4000-8000-000000000001`
    - **Approved `DEMO` Header UUID:** `81000000-0000-4000-8000-000000000001`
    - **API Base URL:** `http://localhost:8080/v1`
@@ -146,11 +149,16 @@ Stop or cleanly wipe the local stack at any time:
 
 ```bash
 curl -sS -X POST http://localhost:8080/v1/messages/preview \
-  -H "Authorization: Bearer $API_KEY" \
+  -H "X-API-Key: $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
+    "brand_id": "80000000-0000-4000-8000-000000000001",
+    "header_id": "81000000-0000-4000-8000-000000000001",
+    "message_class": "transactional",
     "body": "Your SMSForge verification code is 482910.",
-    "message_class": "transactional"
+    "recipients": [
+      { "msisdn": "+15550100100" }
+    ]
   }'
 ```
 
@@ -158,7 +166,7 @@ curl -sS -X POST http://localhost:8080/v1/messages/preview \
 
 ```bash
 curl -sS -X POST http://localhost:8080/v1/messages \
-  -H "Authorization: Bearer $API_KEY" \
+  -H "X-API-Key: $API_KEY" \
   -H "Idempotency-Key: <UNIQUE_REQUEST_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -173,11 +181,11 @@ curl -sS -X POST http://localhost:8080/v1/messages \
   }'
 ```
 
-### Create a scheduled bulk campaign
+### Create a scheduled bulk campaign (using Console BFF session or user JWT)
 
 ```bash
 curl -sS -X POST http://localhost:8080/v1/campaigns \
-  -H "Authorization: Bearer $API_KEY" \
+  -H "Authorization: Bearer $USER_JWT" \
   -H "Idempotency-Key: <UNIQUE_CAMPAIGN_KEY>" \
   -H "Content-Type: application/json" \
   -d '{

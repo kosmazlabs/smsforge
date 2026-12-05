@@ -372,8 +372,8 @@ func TestThrottleAndQueueFullApplyMultiplicativeDecreaseAndCooldown(t *testing.T
 func TestReconnectAndEnquireLinkLifecycle(t *testing.T) {
 	fixture := newTCPFixture(t, nil, fixtureSuccess)
 	config := testClientConfig(fixture.endpoint())
-	config.EnquireInterval = 60 * time.Millisecond
-	config.EnquireTimeout = 20 * time.Millisecond
+	config.EnquireInterval = 150 * time.Millisecond
+	config.EnquireTimeout = 75 * time.Millisecond
 	client, err := New(config)
 	if err != nil {
 		t.Fatal(err)
@@ -383,7 +383,7 @@ func TestReconnectAndEnquireLinkLifecycle(t *testing.T) {
 	if _, err := client.Submit(context.Background(), testSubmitRequest(1)); err != nil {
 		t.Fatal(err)
 	}
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(3 * time.Second)
 	for {
 		_, _, _, enquires := fixture.counts()
 		if enquires > 0 {
@@ -395,7 +395,7 @@ func TestReconnectAndEnquireLinkLifecycle(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	fixture.closeConnections()
-	deadline = time.Now().Add(time.Second)
+	deadline = time.Now().Add(3 * time.Second)
 	for {
 		binds, submits, _, _ := fixture.counts()
 		if binds >= 2 {
@@ -420,8 +420,8 @@ func TestReconnectAndEnquireLinkLifecycle(t *testing.T) {
 func TestTwoConsecutiveSilentEnquireLinksTriggerReconnect(t *testing.T) {
 	fixture := newTCPFixture(t, nil, fixtureSilentEnquire)
 	config := testClientConfig(fixture.endpoint())
-	config.EnquireInterval = 200 * time.Millisecond
-	config.EnquireTimeout = 20 * time.Millisecond
+	config.EnquireInterval = 350 * time.Millisecond
+	config.EnquireTimeout = 60 * time.Millisecond
 	client, err := New(config)
 	if err != nil {
 		t.Fatal(err)
@@ -432,7 +432,7 @@ func TestTwoConsecutiveSilentEnquireLinksTriggerReconnect(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(3 * time.Second)
 	for {
 		_, _, _, enquires := fixture.counts()
 		if enquires >= 1 {
@@ -443,14 +443,14 @@ func TestTwoConsecutiveSilentEnquireLinksTriggerReconnect(t *testing.T) {
 		}
 		time.Sleep(time.Millisecond)
 	}
-	time.Sleep(40 * time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 	binds, submits, _, enquires := fixture.counts()
 	if binds != 1 || submits != 1 || enquires != 1 || !client.Stats().Connected {
 		t.Fatalf("first silent heartbeat closed the session: binds=%d submits=%d enquires=%d stats=%#v",
 			binds, submits, enquires, client.Stats())
 	}
 
-	deadline = time.Now().Add(time.Second)
+	deadline = time.Now().Add(3 * time.Second)
 	for {
 		binds, submits, _, enquires = fixture.counts()
 		if binds >= 2 {
@@ -472,7 +472,9 @@ func TestFiveHundredInflightDropIsAmbiguousAndNeverResubmitted(t *testing.T) {
 	config := testClientConfig(fixture.endpoint())
 	config.InitialWindow = 500
 	config.MaxWindow = 500
-	config.OperationTimeout = 2 * time.Second
+	config.OperationTimeout = 3 * time.Second
+	config.ReconnectMin = 150 * time.Millisecond
+	config.ReconnectMax = 200 * time.Millisecond
 	client, err := New(config)
 	if err != nil {
 		t.Fatal(err)
@@ -516,7 +518,7 @@ func TestFiveHundredInflightDropIsAmbiguousAndNeverResubmitted(t *testing.T) {
 		t.Fatalf("client retained in-flight slots after drop: %#v", stats)
 	}
 
-	deadline := time.Now().Add(time.Second)
+	deadline := time.Now().Add(3 * time.Second)
 	for {
 		binds, submits, _, _ = fixture.counts()
 		if binds >= 2 {

@@ -17,18 +17,19 @@ import (
 var ErrInvalidDependencies = errors.New("message api: invalid application dependencies")
 
 type Dependencies struct {
-	Pool          *platformpostgres.Pool
-	DeploymentID  string
-	SendGate      worker.SendGatePort
-	Consent       worker.ConsentPort
-	Quotes        worker.QuotePort
-	Balance       worker.BalancePort
-	Protection    worker.ProtectionPort
-	IDs           worker.IDPort
-	Clock         worker.Clock
-	Store         worker.Repository
-	PolicyVersion string
-	QuoteTTL      time.Duration
+	Pool                *platformpostgres.Pool
+	DeploymentID        string
+	SendGate            worker.SendGatePort
+	Consent             worker.ConsentPort
+	Quotes              worker.QuotePort
+	Balance             worker.BalancePort
+	Protection          worker.ProtectionPort
+	IDs                 worker.IDPort
+	Clock               worker.Clock
+	Store               worker.Repository
+	PolicyVersion       string
+	QuoteTTL            time.Duration
+	JurisdictionProfile string
 }
 
 type Application struct {
@@ -72,6 +73,8 @@ func NewApplication(dependencies Dependencies) (*Application, error) {
 	if err != nil {
 		return nil, errors.Join(ErrInvalidDependencies, err)
 	}
+	submitter.SetJurisdictionProfile(dependencies.JurisdictionProfile)
+	previewer.SetJurisdictionProfile(dependencies.JurisdictionProfile)
 	return &Application{Submitter: submitter, Previewer: previewer}, nil
 }
 

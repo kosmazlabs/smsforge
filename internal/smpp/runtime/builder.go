@@ -101,6 +101,7 @@ func Builder(ports Ports) app.Builder {
 			SendGate: sendGate, Consent: resolved.Consent, Quotes: resolved.Quotes,
 			Balance: resolved.Balance, Protection: resolved.Protection,
 			PolicyVersion: "smpp-submit-v1", QuoteTTL: listenerConfig.OperationTimeout,
+			JurisdictionProfile: loaded.JurisdictionProfile,
 		})
 		if err != nil {
 			return app.Dependencies{}, errors.Join(ErrDependency, err)

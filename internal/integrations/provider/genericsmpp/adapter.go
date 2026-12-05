@@ -42,6 +42,7 @@ type PartRecorder interface {
 
 type Config struct {
 	ProviderID       string
+	AllowedTenantID  string
 	Capabilities     provider.Capabilities
 	Transport        smppclient.Config
 	Payloads         PayloadResolver
@@ -57,6 +58,7 @@ type Config struct {
 
 type Adapter struct {
 	providerID       string
+	allowedTenantID  string
 	capabilities     provider.Capabilities
 	transport        *smppclient.Client
 	payloads         PayloadResolver
@@ -87,6 +89,7 @@ func New(config Config) (*Adapter, error) {
 		config.Transport.MaxTPS = capabilities.MaxTPS
 	}
 	if !safeIdentifier(config.ProviderID, 128) || config.Payloads == nil ||
+		(config.AllowedTenantID != "" && !validUUID(config.AllowedTenantID)) ||
 		!validCapabilities(capabilities) ||
 		config.ReconciliationIn < 10*time.Second || config.ReconciliationIn > 24*time.Hour ||
 		config.FinalizeTimeout < 100*time.Millisecond || config.FinalizeTimeout > 30*time.Second ||
@@ -99,7 +102,7 @@ func New(config Config) (*Adapter, error) {
 		return nil, ErrInvalidConfig
 	}
 	return &Adapter{
-		providerID: config.ProviderID, capabilities: cloneCapabilities(capabilities), transport: transport,
+		providerID: config.ProviderID, allowedTenantID: config.AllowedTenantID, capabilities: cloneCapabilities(capabilities), transport: transport,
 		payloads: config.Payloads, parts: config.Parts,
 		sourceTON: config.SourceTON, sourceNPI: config.SourceNPI,
 		destinationTON: config.DestinationTON, destinationNPI: config.DestinationNPI,
@@ -149,6 +152,12 @@ func (adapter *Adapter) Quote(ctx context.Context, request provider.QuoteRequest
 func (adapter *Adapter) Submit(ctx context.Context, attempt provider.DispatchAttempt) (provider.SubmitResult, error) {
 	if adapter == nil || ctx == nil || ctx.Err() != nil || !adapter.validAttempt(attempt) {
 		return rejected(core.CodeInvalidRequest, core.ErrorValidation)
+	}
+	// When an upstream SMPP gateway instance is bound to a single callback
+	// tenant, reject outbound traffic from any other tenant fail-closed so its
+	// delivery receipts and inbound replies can never be lost or misrouted.
+	if adapter.allowedTenantID != "" && attempt.Meta.TenantID != adapter.allowedTenantID {
+		return rejected(provider.ErrorNoRoute, core.ErrorPermanent)
 	}
 	payload, err := adapter.payloads.Resolve(ctx, attempt)
 	if err != nil {
@@ -594,6 +603,21 @@ func safeIdentifier(value string, maximum int) bool {
 		}
 	}
 	return true
+}
+
+func validUUID(input string) bool {
+	if len(input) != 36 || input[8] != '-' || input[13] != '-' || input[18] != '-' || input[23] != '-' {
+		return false
+	}
+	for index, character := range input {
+		if index == 8 || index == 13 || index == 18 || index == 23 {
+			continue
+		}
+		if !((character >= '0' && character <= '9') || (character >= 'a' && character <= 'f')) {
+			return false
+		}
+	}
+	return input[14] >= '1' && input[14] <= '8' && strings.ContainsRune("89ab", rune(input[19]))
 }
 
 func zeroPayload(payload *Payload) {

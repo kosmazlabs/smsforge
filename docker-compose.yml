@@ -413,10 +413,14 @@ services:
       auth:
         condition: service_healthy
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      API_SECRET: ${API_SECRET:?Run ./scripts/quickstart.sh up to generate .env}
       GOTRUE_URL: http://auth:9999
       GOTRUE_ADMIN_TOKEN: ${GOTRUE_ADMIN_TOKEN:?Run ./scripts/quickstart.sh up to generate .env}
       DATABASE_URL: postgres://supabase_admin:${POSTGRES_PASSWORD:?Run ./scripts/quickstart.sh up to generate .env}@db:5432/postgres?sslmode=disable
       DEPLOYMENT_ID: ${DEPLOYMENT_ID:-30000000-0000-4000-8000-000000000001}
+      BOOTSTRAP_TENANT_ID: ${BOOTSTRAP_TENANT_ID:-40000000-0000-4000-8000-00000000000a}
+      DEMO_SERVICE_ACCOUNT_ID: ${DEMO_SERVICE_ACCOUNT_ID:-50000000-0000-4000-8000-00000000000a}
 
 networks:
   default:

@@ -271,6 +271,7 @@ func Builder(ports Ports) app.Builder {
 					SendGate: fixturePorts.SendGate, Consent: fixturePorts.Consent, Quotes: fixturePorts.Quotes,
 					Balance: fixturePorts.Balance, Protection: fixturePorts.Protection,
 					PolicyVersion: "campaign-test-send-local-v1", QuoteTTL: 5 * time.Minute,
+					JurisdictionProfile: loaded.JurisdictionProfile,
 				})
 				if applicationErr != nil {
 					return app.Dependencies{}, errors.Join(ErrDependency, applicationErr)

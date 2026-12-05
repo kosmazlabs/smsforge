@@ -177,8 +177,9 @@ func buildProvider(
 			allowedEndpoints = []string{runtime.SMPPEndpoint}
 		}
 		genericConfig := genericsmpp.Config{
-			ProviderID: runtime.ProviderID, Capabilities: capabilities,
-			Payloads: ports.SMPPPayloads, Parts: ports.SMPPParts, Now: clock.Now,
+			ProviderID: runtime.ProviderID, AllowedTenantID: runtime.CallbackTenantID,
+			Capabilities: capabilities,
+			Payloads:     ports.SMPPPayloads, Parts: ports.SMPPParts, Now: clock.Now,
 			Transport: smppclient.Config{
 				Endpoint: runtime.SMPPEndpoint, AllowedEndpoints: allowedEndpoints,
 				Production: loaded.IsProduction(), TLS: runtime.SMPPTLS,

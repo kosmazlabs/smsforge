@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/kosmazlabs/smsforge/internal/messaging"
-	"github.com/kosmazlabs/smsforge/internal/smsencoding"
 )
 
 var ErrPreviewInvalidConfig = errors.New("invalid message preview configuration")
@@ -36,11 +35,20 @@ type PreviewResponse struct {
 // route-quote work used by Submit without reserving balance, encrypting data or
 // creating durable state. Submit always repeats these advisory checks.
 type PreviewService struct {
-	consent       ConsentPort
-	quotes        QuotePort
-	clock         Clock
-	policyVersion string
-	quoteTTL      time.Duration
+	consent             ConsentPort
+	quotes              QuotePort
+	clock               Clock
+	policyVersion       string
+	quoteTTL            time.Duration
+	jurisdictionProfile string
+}
+
+// SetJurisdictionProfile configures recipient phone normalization ("INTL" for
+// international E.164, or "TR" for Turkish national/mobile normalization).
+func (service *PreviewService) SetJurisdictionProfile(profile string) {
+	if service != nil {
+		service.jurisdictionProfile = strings.ToUpper(strings.TrimSpace(profile))
+	}
 }
 
 func NewPreviewService(
@@ -103,7 +111,7 @@ func (service *PreviewService) Preview(
 		segments := quote.Segments
 		cost := Money{Amount: strconv.FormatInt(quote.AmountMinor, 10), Currency: quote.Currency}
 		item.Encoding, item.Segments, item.EstimatedCost = &encoding, &segments, &cost
-		e164, normalizeErr := smsencoding.NormalizeTR(recipient.MSISDN, smsencoding.PhoneOptions{MobileOnly: true})
+		e164, normalizeErr := normalizeRecipientMSISDN(service.jurisdictionProfile, recipient.MSISDN)
 		if normalizeErr != nil {
 			item.Rejection = rejection("INVALID_RECIPIENT")
 			items[index] = item

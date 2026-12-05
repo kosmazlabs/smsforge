@@ -104,7 +104,8 @@ unmapped or mismatched profiles fail closed with `401 Unauthorized` so callbacks
 never be misrouted across tenants. Outbound `telnyx_rest` submits also select each
 tenant's configured `messaging_profile_id` and fail closed for unmapped tenants.
 For upstream SMPP (`telnyx_smpp` / `generic_smpp`), each gateway instance binds to one
-`PROVIDER_CALLBACK_TENANT_ID`.
+`PROVIDER_CALLBACK_TENANT_ID` and fails closed (`NO_ROUTE`) on outbound submits for any
+other tenant so delivery receipts and inbound replies can never be lost or misrouted.
 Every active-primary provider process also requires one explicit canonical
 `PROVIDER_MAINTENANCE_TENANT_ID`; when a single callback tenant is configured the two
 tenant bindings must be identical. A real adapter must supply the optional,

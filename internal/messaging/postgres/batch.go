@@ -180,7 +180,7 @@ func insertAccepted(ctx context.Context, tx transaction, deploymentID string, co
 		INSERT INTO messaging.outbox (
 			deployment_id, tenant_id, id, aggregate_type, aggregate_id,
 			topic, partition_key, payload
-		) VALUES ($1,$2,$3,'message',$4,'messages.accepted.v1',$2::text || ':' || $4::text,$5)
+		) VALUES ($1::uuid,$2::uuid,$3::uuid,'message',$4::uuid,'messages.accepted.v1',($2::uuid)::text || ':' || ($4::uuid)::text,$5)
 	`, deploymentID, command.Identity.TenantID, recipient.OutboxID, recipient.MessageID, recipient.OutboxPayload)
 	return err
 }

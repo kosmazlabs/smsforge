@@ -23,8 +23,9 @@ import (
 )
 
 const (
-	DefaultRoleCode      = "platform_owner"
-	DefaultLocale        = "en-US"
+	DefaultRoleCode       = "platform_owner"
+	DefaultTenantRoleCode = "tenant_owner"
+	DefaultLocale         = "en-US"
 	DefaultReasonCode    = "initial_admin_bootstrap"
 	MinPasswordLength    = 16
 	maxAuthResponseBytes = 64 * 1024
@@ -43,6 +44,10 @@ var (
 		"platform_owner": {},
 		"platform_admin": {},
 	}
+	allowedTenantRoleCode = map[string]struct{}{
+		"tenant_owner": {},
+		"tenant_admin": {},
+	}
 )
 
 // Options configures a single bootstrap-admin execution.
@@ -51,6 +56,8 @@ type Options struct {
 	Email                 string
 	Password              string
 	RoleCode              string
+	TenantID              string
+	TenantRoleCode        string
 	Locale                string
 	ReasonCode            string
 	RequirePasswordChange bool
@@ -63,6 +70,8 @@ type Result struct {
 	DeploymentID           string `json:"deployment_id"`
 	UserID                 string `json:"user_id,omitempty"`
 	RoleCode               string `json:"role_code"`
+	TenantID               string `json:"tenant_id,omitempty"`
+	TenantRoleCode         string `json:"tenant_role_code,omitempty"`
 	PasswordChangeRequired bool   `json:"password_change_required"`
 	AuditRecorded          bool   `json:"audit_recorded"`
 }
@@ -85,6 +94,8 @@ type CommitRecord struct {
 	UserID                string
 	RoleID                string
 	RoleCode              string
+	TenantID              string
+	TenantRoleCode        string
 	Locale                string
 	ReasonCode            string
 	RequirePasswordChange bool
@@ -114,6 +125,22 @@ func (o *Options) Validate() error {
 	}
 	if _, ok := allowedPlatformRoleCode[o.RoleCode]; !ok {
 		return fmt.Errorf("%w: role_code must be platform_owner or platform_admin", ErrInvalidInput)
+	}
+	o.TenantID = strings.TrimSpace(o.TenantID)
+	if o.TenantID != "" {
+		if _, err := uuid.Parse(o.TenantID); err != nil {
+			return fmt.Errorf("%w: tenant_id must be a valid UUID", ErrInvalidInput)
+		}
+		if strings.TrimSpace(o.TenantRoleCode) == "" {
+			o.TenantRoleCode = DefaultTenantRoleCode
+		} else {
+			o.TenantRoleCode = strings.ToLower(strings.TrimSpace(o.TenantRoleCode))
+		}
+		if _, ok := allowedTenantRoleCode[o.TenantRoleCode]; !ok {
+			return fmt.Errorf("%w: tenant_role_code must be tenant_owner or tenant_admin", ErrInvalidInput)
+		}
+	} else {
+		o.TenantRoleCode = ""
 	}
 	if strings.TrimSpace(o.Locale) == "" {
 		o.Locale = DefaultLocale
@@ -188,6 +215,8 @@ func Execute(ctx context.Context, authClient AuthAdminClient, store Store, opts 
 		UserID:                userID,
 		RoleID:                roleID,
 		RoleCode:              opts.RoleCode,
+		TenantID:              opts.TenantID,
+		TenantRoleCode:        opts.TenantRoleCode,
 		Locale:                opts.Locale,
 		ReasonCode:            opts.ReasonCode,
 		RequirePasswordChange: opts.RequirePasswordChange,
@@ -213,6 +242,8 @@ func Execute(ctx context.Context, authClient AuthAdminClient, store Store, opts 
 		DeploymentID:           opts.DeploymentID,
 		UserID:                 userID,
 		RoleCode:               opts.RoleCode,
+		TenantID:               opts.TenantID,
+		TenantRoleCode:         opts.TenantRoleCode,
 		PasswordChangeRequired: opts.RequirePasswordChange,
 		AuditRecorded:          true,
 	}, nil
@@ -380,6 +411,41 @@ func (s *PostgresStore) CommitPlatformAdmin(ctx context.Context, rec CommitRecor
 		VALUES ($1::uuid, $2::uuid, $3::uuid, 'active', statement_timestamp() - interval '1 second', $4)
 	`, rec.DeploymentID, rec.UserID, rec.RoleID, rec.ReasonCode); err != nil {
 		return err
+	}
+
+	if rec.TenantID != "" {
+		tenantRoleCode := rec.TenantRoleCode
+		if tenantRoleCode == "" {
+			tenantRoleCode = DefaultTenantRoleCode
+		}
+		var tenantExists bool
+		if err := tx.QueryRow(ctx, `
+			SELECT EXISTS (
+				SELECT 1 FROM platform.tenants
+				WHERE id = $1::uuid AND deployment_id = $2::uuid AND status = 'active'
+			)
+		`, rec.TenantID, rec.DeploymentID).Scan(&tenantExists); err != nil {
+			return err
+		}
+		if !tenantExists {
+			return fmt.Errorf("active tenant %s not found in deployment %s", rec.TenantID, rec.DeploymentID)
+		}
+		var tenantRoleID string
+		if err := tx.QueryRow(ctx, `
+			SELECT id::text FROM iam.roles
+			WHERE tenant_id IS NULL AND scope = 'tenant' AND code = $1 AND status = 'active'
+			LIMIT 1
+		`, tenantRoleCode).Scan(&tenantRoleID); err != nil {
+			return fmt.Errorf("active tenant role %s not found: %w", tenantRoleCode, err)
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO iam.memberships (
+				user_id, tenant_id, role_id, status, valid_from, invited_by, modified_by
+			)
+			VALUES ($1::uuid, $2::uuid, $3::uuid, 'active', statement_timestamp() - interval '1 second', $1::uuid, $1::uuid)
+		`, rec.UserID, rec.TenantID, tenantRoleID); err != nil {
+			return err
+		}
 	}
 
 	if _, err := tx.Exec(ctx, `

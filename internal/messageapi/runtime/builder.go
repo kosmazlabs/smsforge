@@ -218,6 +218,7 @@ func Builder(ports Ports) app.Builder {
 			Pool: pool, DeploymentID: loaded.DeploymentID,
 			SendGate: sendGate, Consent: consent, Quotes: quotes, Balance: balance, Protection: protection,
 			PolicyVersion: "message-preview-v1", QuoteTTL: 5 * time.Minute,
+			JurisdictionProfile: loaded.JurisdictionProfile,
 		})
 		if err != nil {
 			return app.Dependencies{}, errors.Join(ErrDependency, err)

@@ -26,6 +26,8 @@ func run(args []string) int {
 	switch args[0] {
 	case "bootstrap-admin":
 		return runBootstrapAdmin(args[1:])
+	case "create-api-key":
+		return runCreateAPIKey(args[1:])
 	case "-h", "--help", "help":
 		printUsage()
 		return 0
@@ -41,6 +43,7 @@ func printUsage() {
 	fmt.Fprintln(os.Stderr, "")
 	fmt.Fprintln(os.Stderr, "Commands:")
 	fmt.Fprintln(os.Stderr, "  bootstrap-admin   Idempotently create the initial audited platform administrator")
+	fmt.Fprintln(os.Stderr, "  create-api-key    Issue a local Quickstart API key (prints reveal-once key)")
 }
 
 func runBootstrapAdmin(args []string) int {
@@ -49,6 +52,8 @@ func runBootstrapAdmin(args []string) int {
 	authToken := fs.String("auth-admin-token", os.Getenv("GOTRUE_ADMIN_TOKEN"), "GoTrue service_role JWT (or GOTRUE_ADMIN_TOKEN)")
 	dbURL := fs.String("database-url", os.Getenv("DATABASE_URL"), "Admin PostgreSQL DSN (or DATABASE_URL)")
 	deploymentID := fs.String("deployment-id", os.Getenv("DEPLOYMENT_ID"), "Deployment UUID (or DEPLOYMENT_ID)")
+	tenantID := fs.String("tenant-id", os.Getenv("BOOTSTRAP_TENANT_ID"), "Optional tenant UUID to attach initial admin as tenant_owner (or BOOTSTRAP_TENANT_ID)")
+	tenantRoleCode := fs.String("tenant-role-code", bootstrap.DefaultTenantRoleCode, "Tenant role code when --tenant-id is set: tenant_owner or tenant_admin")
 	email := fs.String("email", os.Getenv("BOOTSTRAP_ADMIN_EMAIL"), "Initial admin email (or BOOTSTRAP_ADMIN_EMAIL)")
 	password := fs.String("password", os.Getenv("BOOTSTRAP_ADMIN_PASSWORD"), "Initial admin password >= 16 chars (or BOOTSTRAP_ADMIN_PASSWORD)")
 	generatePassword := fs.Bool("generate-password", false, "Generate a strong one-time password and print it once on stderr")
@@ -92,6 +97,8 @@ func runBootstrapAdmin(args []string) int {
 			Email:                 *email,
 			Password:              pwd,
 			RoleCode:              *roleCode,
+			TenantID:              *tenantID,
+			TenantRoleCode:        *tenantRoleCode,
 			Locale:                *locale,
 			RequirePasswordChange: *requireChange,
 			FailIfExists:          *failIfExists,
@@ -111,5 +118,62 @@ func runBootstrapAdmin(args []string) int {
 	if generated && res.Status == "bootstrapped" {
 		fmt.Fprintf(os.Stderr, "one-time initial password (change immediately on first sign-in): %s\n", pwd)
 	}
+	return 0
+}
+
+func runCreateAPIKey(args []string) int {
+	fs := flag.NewFlagSet("create-api-key", flag.ContinueOnError)
+	appEnv := fs.String("app-env", os.Getenv("APP_ENV"), "Application environment (must be local)")
+	dbURL := fs.String("database-url", os.Getenv("DATABASE_URL"), "Admin PostgreSQL DSN (or DATABASE_URL)")
+	deploymentID := fs.String("deployment-id", os.Getenv("DEPLOYMENT_ID"), "Deployment UUID (or DEPLOYMENT_ID)")
+	tenantID := fs.String("tenant-id", os.Getenv("BOOTSTRAP_TENANT_ID"), "Tenant UUID (or BOOTSTRAP_TENANT_ID)")
+	serviceAccountID := fs.String("service-account-id", os.Getenv("DEMO_SERVICE_ACCOUNT_ID"), "Service account UUID (or DEMO_SERVICE_ACCOUNT_ID)")
+	actorUserID := fs.String("actor-user-id", "", "Optional tenant owner user UUID (defaults to bootstrapped tenant owner)")
+	apiSecret := fs.String("api-secret", os.Getenv("API_SECRET"), "Local API_SECRET used for API key HMAC derivation")
+	includeSend := fs.Bool("send", false, "Grant message.send scope (local Quickstart only)")
+	ipAllowlist := fs.String("ip-allowlist", "", "Comma-separated CIDR allowlist (defaults to local loopback + RFC1918 Quickstart networks)")
+	jsonOut := fs.Bool("json", false, "Print full JSON metadata instead of raw API key")
+
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	var cidrs []string
+	if strings.TrimSpace(*ipAllowlist) != "" {
+		cidrs = strings.Split(*ipAllowlist, ",")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	conn, err := pgx.Connect(ctx, strings.TrimSpace(*dbURL))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: database connection failed: %v\n", err)
+		return 1
+	}
+	defer conn.Close(context.Background())
+
+	res, err := bootstrap.CreateLocalAPIKey(ctx, conn, bootstrap.CreateAPIKeyOptions{
+		AppEnv:           *appEnv,
+		DeploymentID:     *deploymentID,
+		TenantID:         *tenantID,
+		ServiceAccountID: *serviceAccountID,
+		ActorUserID:      *actorUserID,
+		APISecret:        *apiSecret,
+		IncludeSendScope: *includeSend,
+		IPAllowlist:      cidrs,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return 1
+	}
+
+	if *jsonOut {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(res)
+		return 0
+	}
+	fmt.Fprintln(os.Stdout, res.APIKey)
 	return 0
 }

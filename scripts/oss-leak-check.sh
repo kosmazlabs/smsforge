@@ -151,7 +151,7 @@ fi
 if [ "${OSS_STRICT_AUTHOR_CHECK:-0}" = "1" ] && [ "$in_git_repo" = true ] && git rev-parse --verify HEAD >/dev/null 2>&1; then
   bad_commits=$(
     git log --all --format='%H %an <%ae> | %cn <%ce>' \
-      | grep -iEv '<[^<>]+@(users\.noreply\.github\.com|noreply\.github\.com|kosmazlabs\.com)> \| [^<>]+<[^<>]+@(users\.noreply\.github\.com|noreply\.github\.com|kosmazlabs\.com)>$' || true
+      | grep -iEv '<(noreply@github\.com|[^<>]+@(users\.noreply\.github\.com|kosmazlabs\.com))> \| [^<>]+<(noreply@github\.com|[^<>]+@(users\.noreply\.github\.com|kosmazlabs\.com))>$' || true
   )
   if [ -n "$bad_commits" ]; then
     printf '%s\n' "$bad_commits" | head -n 10 >&2
