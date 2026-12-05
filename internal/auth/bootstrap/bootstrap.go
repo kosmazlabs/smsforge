@@ -26,9 +26,9 @@ const (
 	DefaultRoleCode       = "platform_owner"
 	DefaultTenantRoleCode = "tenant_owner"
 	DefaultLocale         = "en-US"
-	DefaultReasonCode    = "initial_admin_bootstrap"
-	MinPasswordLength    = 16
-	maxAuthResponseBytes = 64 * 1024
+	DefaultReasonCode     = "initial_admin_bootstrap"
+	MinPasswordLength     = 16
+	maxAuthResponseBytes  = 64 * 1024
 )
 
 var (
