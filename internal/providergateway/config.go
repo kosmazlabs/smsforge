@@ -51,6 +51,7 @@ type RuntimeConfig struct {
 
 	RESTBaseURL              string
 	TelnyxMessagingProfileID string
+	TelnyxTenantProfiles     map[string]string
 
 	SMPPEndpoint       string
 	SMPPTLS            bool
@@ -132,6 +133,11 @@ func LoadRuntimeConfig(loaded config.Config, lookup config.LookupEnv) (RuntimeCo
 	concatMode := provider.ConcatMode(strings.ToLower(strings.TrimSpace(value(lookup, "PROVIDER_SMPP_CONCAT_MODE", string(provider.ConcatUDH)))))
 	countries := csv(value(lookup, "PROVIDER_SUPPORTED_COUNTRIES", "TR"))
 
+	telnyxTenantProfiles, err := parseUUIDMap(lookup, "PROVIDER_TELNYX_TENANT_PROFILES")
+	if err != nil {
+		return RuntimeConfig{}, ErrInvalidRuntimeConfig
+	}
+
 	result := RuntimeConfig{
 		Mode: mode, ProviderID: providerID, ActorID: actorID,
 		CallbackTenantID:         strings.TrimSpace(value(lookup, "PROVIDER_CALLBACK_TENANT_ID", "")),
@@ -144,6 +150,7 @@ func LoadRuntimeConfig(loaded config.Config, lookup config.LookupEnv) (RuntimeCo
 		LocalFixtureEpoch:        localFixtureEpoch,
 		RESTBaseURL:              strings.TrimSpace(value(lookup, "PROVIDER_REST_BASE_URL", "")),
 		TelnyxMessagingProfileID: strings.TrimSpace(value(lookup, "TELNYX_MESSAGING_PROFILE_ID", "")),
+		TelnyxTenantProfiles:     telnyxTenantProfiles,
 		SMPPEndpoint:             strings.TrimSpace(value(lookup, "PROVIDER_SMPP_ENDPOINT", "")),
 		SMPPTLS:                  smppTLS,
 		SMPPServerName:           strings.TrimSpace(value(lookup, "PROVIDER_SMPP_SERVER_NAME", "")),
@@ -202,13 +209,20 @@ func validateRuntimeConfig(loaded config.Config, candidate RuntimeConfig, lookup
 			return ErrInvalidRuntimeConfig
 		}
 	case ModeTelnyxREST:
-		if !validUUID(candidate.TelnyxMessagingProfileID) || candidate.SupportsTRNLI ||
-			!approvedSecretReference(candidate.ProviderCredentialRef) {
+		if (candidate.TelnyxMessagingProfileID != "" && !validUUID(candidate.TelnyxMessagingProfileID)) ||
+			(!validUUID(candidate.TelnyxMessagingProfileID) && len(candidate.TelnyxTenantProfiles) == 0) ||
+			candidate.SupportsTRNLI || !approvedSecretReference(candidate.ProviderCredentialRef) {
 			return ErrInvalidRuntimeConfig
 		}
-		if !localFixtureEnvironment(loaded.Environment) && (candidate.SupportsDLR || candidate.SupportsMO) &&
-			!validUUID(candidate.CallbackTenantID) {
-			return ErrInvalidRuntimeConfig
+		if len(candidate.TelnyxTenantProfiles) > 0 {
+			if _, err := resolveTelnyxProfileTenants(candidate); err != nil {
+				return ErrInvalidRuntimeConfig
+			}
+		}
+		if !localFixtureEnvironment(loaded.Environment) && (candidate.SupportsDLR || candidate.SupportsMO) {
+			if _, err := resolveTelnyxProfileTenants(candidate); err != nil {
+				return ErrInvalidRuntimeConfig
+			}
 		}
 		if loaded.IsProduction() && !egressAllows(loaded.EgressAllowedHosts, "api.telnyx.com") {
 			return ErrInvalidRuntimeConfig
@@ -428,6 +442,96 @@ func safeIdentifier(input string, maximum int) bool {
 		}
 	}
 	return true
+}
+
+func parseUUIDMap(lookup config.LookupEnv, name string) (map[string]string, error) {
+	raw, ok := lookup(name)
+	if !ok || strings.TrimSpace(raw) == "" {
+		return nil, nil
+	}
+	entries := strings.Split(raw, ",")
+	if len(entries) > 256 {
+		return nil, ErrInvalidRuntimeConfig
+	}
+	result := make(map[string]string, len(entries))
+	seenValues := make(map[string]struct{}, len(entries))
+	for _, entry := range entries {
+		pair := strings.TrimSpace(entry)
+		if pair == "" {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		parts := strings.Split(pair, "=")
+		if len(parts) != 2 {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		key := strings.TrimSpace(parts[0])
+		val := strings.TrimSpace(parts[1])
+		if !validUUID(key) || !validUUID(val) {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		if _, dupKey := result[key]; dupKey {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		if _, dupVal := seenValues[val]; dupVal {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		result[key] = val
+		seenValues[val] = struct{}{}
+	}
+	return result, nil
+}
+
+// resolveTelnyxProfileTenants returns a validated 1-to-1 map of Telnyx
+// messaging_profile_id -> SMSForge tenant_id for fail-closed multi-tenant
+// callback authentication and outbound profile routing.
+func resolveTelnyxProfileTenants(runtime RuntimeConfig) (map[string]string, error) {
+	profiles := make(map[string]string, len(runtime.TelnyxTenantProfiles)+1)
+	seenTenants := make(map[string]string, len(runtime.TelnyxTenantProfiles)+1)
+	if len(runtime.TelnyxTenantProfiles) > 256 {
+		return nil, ErrInvalidRuntimeConfig
+	}
+	for profileID, tenantID := range runtime.TelnyxTenantProfiles {
+		if !validUUID(profileID) || !validUUID(tenantID) {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		if existingProfile, dup := seenTenants[tenantID]; dup && existingProfile != profileID {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		profiles[profileID] = tenantID
+		seenTenants[tenantID] = profileID
+	}
+	if runtime.TelnyxMessagingProfileID != "" && runtime.CallbackTenantID != "" {
+		if !validUUID(runtime.TelnyxMessagingProfileID) || !validUUID(runtime.CallbackTenantID) {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		if existingTenant, exists := profiles[runtime.TelnyxMessagingProfileID]; exists && existingTenant != runtime.CallbackTenantID {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		if existingProfile, exists := seenTenants[runtime.CallbackTenantID]; exists && existingProfile != runtime.TelnyxMessagingProfileID {
+			return nil, ErrInvalidRuntimeConfig
+		}
+		profiles[runtime.TelnyxMessagingProfileID] = runtime.CallbackTenantID
+		seenTenants[runtime.CallbackTenantID] = runtime.TelnyxMessagingProfileID
+	}
+	if len(profiles) == 0 {
+		return nil, ErrInvalidRuntimeConfig
+	}
+	return profiles, nil
+}
+
+func resolveTelnyxTenantProfiles(runtime RuntimeConfig) (map[string]string, error) {
+	if len(runtime.TelnyxTenantProfiles) == 0 && (runtime.CallbackTenantID == "" || runtime.TelnyxMessagingProfileID == "") {
+		return nil, nil
+	}
+	profileToTenant, err := resolveTelnyxProfileTenants(runtime)
+	if err != nil {
+		return nil, err
+	}
+	tenantToProfile := make(map[string]string, len(profileToTenant))
+	for profileID, tenantID := range profileToTenant {
+		tenantToProfile[tenantID] = profileID
+	}
+	return tenantToProfile, nil
 }
 
 func validUUID(input string) bool {

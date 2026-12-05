@@ -32,8 +32,8 @@
 {{- if not (regexMatch "^sha256:[0-9a-f]{64}$" .Values.global.expectedRLSMigrationChecksum) -}}
 {{- fail "global.expectedRLSMigrationChecksum must be sha256" -}}
 {{- end -}}
-{{- if ne .Values.global.jurisdictionProfile "TR" -}}
-{{- fail "jurisdictionProfile must remain TR" -}}
+{{- if not (has .Values.global.jurisdictionProfile (list "INTL" "TR")) -}}
+{{- fail "jurisdictionProfile must be INTL or TR" -}}
 {{- end -}}
 {{- if or (eq .Values.global.siteRole "warm_standby") (eq .Values.global.siteRole "restore") -}}
   {{- if ne .Values.global.activationStage "standby" -}}{{ fail "standby/restore activationStage must be standby" }}{{- end -}}
@@ -61,7 +61,7 @@
   {{- $warmWebContract := dict
         "enabled" true
         "image" "web"
-        "command" (list "/usr/bin/nginx")
+        "command" (list "/usr/sbin/nginx")
         "args" (list "-g" "daemon off;")
         "mode" ""
         "replicas" 0
@@ -117,6 +117,9 @@
 {{- $seenImageRepositories := dict -}}
 {{- $seenImageDigests := dict -}}
 {{- range $imageName, $image := .Values.images -}}
+  {{- if and (eq $imageName "media-gateway") (not $image.repository) (not $image.digest) -}}
+    {{- /* Optional v2.0 media-gateway placeholder omitted (replicas locked to 0 in v1.0). */ -}}
+  {{- else -}}
   {{- $_ = required (printf "images.%s.repository is required" $imageName) $image.repository -}}
   {{- $_ = required (printf "images.%s.digest is required" $imageName) $image.digest -}}
   {{- if ne (base $image.repository) $imageName -}}
@@ -135,6 +138,7 @@
   {{- $_ = set $seenImageDigests $image.digest true -}}
   {{- if regexMatch "(:latest|@latest)$" $image.repository -}}
     {{- fail (printf "images.%s.repository must not contain a floating tag" $imageName) -}}
+  {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- range $name, $dependency := .Values.network.externalDependencies -}}

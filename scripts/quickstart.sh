@@ -19,15 +19,20 @@ generate_env() {
   printf 'Generating fresh local quickstart secrets in %s (mode 0600)...\n' "$ENV_FILE"
   hex48() { openssl rand -hex 24; }
 
-  # Generate a real ES256 P-256 JWK + service_role admin JWT via Node
+  local_http_port="${HTTP_PORT:-8080}"
+  local_smpp_port="${SMPP_PORT:-2775}"
+
+  # Generate a real ES256 P-256 JWK + local-only service_role admin JWT via Node
+  # (365-day local convenience TTL; never use quickstart secrets in production).
   jwk_and_token=$(
-    docker run --rm --network none "$NODE_IMAGE" node -e '
+    docker run --rm --network none -e "LOCAL_HTTP_PORT=${local_http_port}" "$NODE_IMAGE" node -e '
       const crypto = require("node:crypto");
+      const port = process.env.LOCAL_HTTP_PORT || "8080";
       const { privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
       const jwk = { ...privateKey.export({ format: "jwk" }), alg: "ES256", kid: crypto.randomUUID(), use: "sig", key_ops: ["sign", "verify"] };
       const enc = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
       const now = Math.floor(Date.now() / 1000);
-      const unsigned = `${enc({ alg: "ES256", typ: "JWT", kid: jwk.kid })}.${enc({ role: "service_role", iss: "http://localhost:8080/auth/v1", iat: now, exp: now + 86400 * 30 })}`;
+      const unsigned = `${enc({ alg: "ES256", typ: "JWT", kid: jwk.kid })}.${enc({ role: "service_role", iss: `http://localhost:${port}/auth/v1`, iat: now, exp: now + 86400 * 365 })}`;
       const token = `${unsigned}.${crypto.sign("SHA256", Buffer.from(unsigned), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
       console.log(JSON.stringify([jwk]));
       console.log(token);
@@ -41,8 +46,8 @@ APP_ENV=local
 DEMO_SEED=true
 DEPLOYMENT_ID=30000000-0000-4000-8000-000000000001
 JURISDICTION_PROFILE=INTL
-HTTP_PORT=8080
-SMPP_PORT=2775
+HTTP_PORT=${local_http_port}
+SMPP_PORT=${local_smpp_port}
 POSTGRES_PASSWORD=$(hex48)
 REDIS_PASSWORD=$(hex48)
 JWT_SECRET=$(hex48)
@@ -71,10 +76,14 @@ EOF
 case "$ACTION" in
   up)
     generate_env
+    # Read effective HTTP_PORT/SMPP_PORT from .env if not overridden in environment
+    effective_http_port="${HTTP_PORT:-$(awk -F= '/^HTTP_PORT=/{print $2; exit}' "$ENV_FILE" 2>/dev/null || echo 8080)}"
+    effective_smpp_port="${SMPP_PORT:-$(awk -F= '/^SMPP_PORT=/{print $2; exit}' "$ENV_FILE" 2>/dev/null || echo 2775)}"
+    docker compose --profile cli build smsforge-cli
     docker compose up -d --build --wait
     printf '\nSMSForge Quickstart is ready:\n'
-    printf '  Web Console & API : http://localhost:%s\n' "${HTTP_PORT:-8080}"
-    printf '  SMPP v3.4 Server  : localhost:%s\n' "${SMPP_PORT:-2775}"
+    printf '  Web Console & API : http://localhost:%s\n' "${effective_http_port:-8080}"
+    printf '  SMPP v3.4 Server  : localhost:%s\n' "${effective_smpp_port:-2775}"
     printf '\nCreate your initial platform administrator:\n'
     printf '  docker compose run --rm smsforge-cli bootstrap-admin --email admin@example.com --generate-password\n'
     ;;

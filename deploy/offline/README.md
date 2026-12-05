@@ -1,10 +1,5 @@
 # Deterministic offline bundle
 
-The current eight-image audit and the verifier's explicit OCI/top-level
-metadata boundary are recorded in
-[the consolidated local evidence](../../docs/evidence/production-media-packaging-standby-cdr-local-2026-08-30.md).
-The local PASS is not an independently resolved or production-approved bundle.
-
 `bundle-input.example.json` is a schema-valid, exact-eight structural template
 only. Its deterministic sample digests are not registry-resolved production
 identities and must never be promoted or signed as release evidence.

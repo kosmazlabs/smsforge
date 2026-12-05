@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"time"
@@ -19,7 +20,7 @@ const (
 )
 
 type telnyxCallbackAuthenticator struct {
-	tenantID            string
+	profileTenants      map[string]string
 	providerID          string
 	credentialReference string
 	credentials         CredentialBackend
@@ -27,12 +28,13 @@ type telnyxCallbackAuthenticator struct {
 }
 
 func newTelnyxCallbackAuthenticator(runtime RuntimeConfig, credentials CredentialBackend) (provideringest.CallbackAuthenticator, error) {
-	if !validUUID(runtime.CallbackTenantID) || !safeIdentifier(runtime.ProviderID, 128) ||
+	profileTenants, err := resolveTelnyxProfileTenants(runtime)
+	if err != nil || !safeIdentifier(runtime.ProviderID, 128) ||
 		!approvedSecretReference(runtime.ProviderCredentialRef) || credentials == nil {
 		return nil, ErrCallbackAuthentication
 	}
 	return telnyxCallbackAuthenticator{
-		tenantID: runtime.CallbackTenantID, providerID: runtime.ProviderID,
+		profileTenants: profileTenants, providerID: runtime.ProviderID,
 		credentialReference: runtime.ProviderCredentialRef, credentials: credentials,
 		tolerance: telnyxCallbackDefaultTolerance,
 	}, nil
@@ -43,7 +45,7 @@ func (authenticator telnyxCallbackAuthenticator) Authenticate(
 	body []byte, now time.Time,
 ) (provideringest.Principal, error) {
 	if ctx == nil || ctx.Err() != nil || authenticator.credentials == nil ||
-		!validUUID(authenticator.tenantID) || !safeIdentifier(authenticator.providerID, 128) ||
+		len(authenticator.profileTenants) == 0 || !safeIdentifier(authenticator.providerID, 128) ||
 		!approvedSecretReference(authenticator.credentialReference) || now.IsZero() ||
 		(kind != provideringest.CallbackDelivery && kind != provideringest.CallbackInbound) ||
 		len(body) < 2 || len(body) > telnyxCallbackMaximumBody {
@@ -91,7 +93,35 @@ func (authenticator telnyxCallbackAuthenticator) Authenticate(
 	if !verified {
 		return provideringest.Principal{}, provideringest.ErrUnauthorized
 	}
-	return provideringest.Principal{TenantID: authenticator.tenantID, ProviderID: authenticator.providerID}, nil
+	// Resolve the tenant exclusively from the Ed25519-verified messaging_profile_id
+	// using the operator-configured 1-to-1 profile->tenant map. Fail closed on
+	// any unmapped or missing profile so callbacks can never be misrouted across tenants.
+	profileID, ok := extractSignedTelnyxProfileID(body)
+	if !ok {
+		return provideringest.Principal{}, provideringest.ErrUnauthorized
+	}
+	tenantID, ok := authenticator.profileTenants[profileID]
+	if !ok || !validUUID(tenantID) {
+		return provideringest.Principal{}, provideringest.ErrUnauthorized
+	}
+	return provideringest.Principal{TenantID: tenantID, ProviderID: authenticator.providerID}, nil
+}
+
+func extractSignedTelnyxProfileID(body []byte) (string, bool) {
+	var envelope struct {
+		Data struct {
+			Payload struct {
+				MessagingProfileID string `json:"messaging_profile_id"`
+			} `json:"payload"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return "", false
+	}
+	if !validUUID(envelope.Data.Payload.MessagingProfileID) {
+		return "", false
+	}
+	return envelope.Data.Payload.MessagingProfileID, true
 }
 
 var _ provideringest.CallbackAuthenticator = telnyxCallbackAuthenticator{}

@@ -22,6 +22,9 @@
 {{- $outboxWorkerIdentity := and (eq $name "pipeline-outbox") (gt $replicas 0) -}}
 {{- $standbyProvider := and (eq $.Values.global.siteRole "warm_standby") (eq $name "provider-gateway") (gt $replicas 0) -}}
 {{- $image := index $.Values.images $component.image -}}
+{{- if and (eq $name "media-gateway") (or (not $image) (not $image.repository)) }}
+{{- /* Skip rendering the reserved zero-replica v2.0 media-gateway workload when no image is configured. */ -}}
+{{- else }}
 {{- printf "\n---\n" -}}
 apiVersion: apps/v1
 kind: Deployment
@@ -228,5 +231,6 @@ spec:
               - key: {{ $.Values.webRuntimeConfigMapRef.key }}
                 path: runtime-config.json
         {{- end }}
+{{- end }}
 {{- end }}
 {{- end }}

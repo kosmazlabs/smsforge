@@ -182,4 +182,57 @@ func TestTelnyxCallbackDecoderFailsClosedOnScopeSchemaAndPersistence(t *testing.
 	}
 }
 
+func TestTelnyxCallbackDecoderRoutesMultiTenantDeliveryAndInboundIsolated(t *testing.T) {
+	const (
+		deployment = "a0000000-0000-4000-8000-000000000001"
+		tenantA    = "a0000000-0000-4000-8000-00000000000a"
+		tenantB    = "a0000000-0000-4000-8000-00000000000b"
+		profileA   = "b0000000-0000-4000-8000-00000000000a"
+		profileB   = "b0000000-0000-4000-8000-00000000000b"
+		actor      = "a0000000-0000-4000-8000-000000000003"
+		keyRef     = "vault://secret/providers/telnyx"
+	)
+	key := make([]byte, 32)
+	for index := range key {
+		key[index] = byte(index + 33)
+	}
+	credentials := &recordingCredentials{values: map[CredentialField][]byte{
+		CredentialPayloadAEADKey: []byte(base64.StdEncoding.EncodeToString(key)),
+	}}
+	zero(key)
+	store := &captureProviderIngestStore{}
+	decoder, err := newTelnyxCallbackDecoder(deployment, RuntimeConfig{
+		Mode: ModeTelnyxREST, ActorID: actor, ProviderID: "telnyx",
+		ProviderCredentialRef: keyRef,
+		TelnyxTenantProfiles:  map[string]string{profileA: tenantA, profileB: tenantB},
+	}, credentials, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 8, 24, 12, 0, 0, 0, time.UTC)
+	principalA := provideringest.Principal{TenantID: tenantA, ProviderID: "telnyx"}
+	principalB := provideringest.Principal{TenantID: tenantB, ProviderID: "telnyx"}
+
+	inboundB := []byte(`{"data":{"record_type":"event","id":"b0000000-0000-4000-8000-000000000012","event_type":"message.received","occurred_at":"2026-08-24T11:59:59Z","payload":{"record_type":"message","direction":"inbound","id":"c0000000-0000-4000-8000-000000000012","type":"SMS","messaging_profile_id":"` + profileB + `","from":{"phone_number":"+15550100199"},"to":[{"phone_number":"+15550100200"}],"text":"STOP","received_at":"2026-08-24T11:59:59Z","media":[]}},"meta":{}}`)
+	// Principal A must not decode Tenant B's profile event
+	if _, err := decoder.DecodeInbound(context.Background(), principalA, inboundB, now); !errors.Is(err, provideringest.ErrInvalidCallback) {
+		t.Fatalf("cross-tenant profile mismatch error=%v", err)
+	}
+	// Principal B decodes Tenant B's opt-out cleanly under Tenant B's tenant ID
+	resB, err := decoder.DecodeInbound(context.Background(), principalB, inboundB, now)
+	if err != nil || resB.RawAction != "STOP" {
+		t.Fatalf("tenantB inbound=%+v err=%v", resB, err)
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if len(store.blobs) != 1 {
+		t.Fatalf("expected 1 blob, got %d", len(store.blobs))
+	}
+	for _, blob := range store.blobs {
+		if blob.input.TenantID != tenantB {
+			t.Fatalf("blob stored under wrong tenant: got=%s want=%s", blob.input.TenantID, tenantB)
+		}
+	}
+}
+
 var _ providerIngestStore = (*captureProviderIngestStore)(nil)

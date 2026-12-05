@@ -369,3 +369,62 @@ func TestProductionAndFixtureConfigurationFailsClosed(t *testing.T) {
 		}
 	}
 }
+
+func TestMultiTenantMessagingProfilesRouteAndFailClosed(t *testing.T) {
+	const (
+		tenantA  = "a0000000-0000-4000-8000-00000000000a"
+		tenantB  = "a0000000-0000-4000-8000-00000000000b"
+		tenantC  = "a0000000-0000-4000-8000-00000000000c"
+		profileA = "4000eba1-a0c0-4563-9925-b25e842a7cb1"
+		profileB = "4000eba1-a0c0-4563-9925-b25e842a7cb2"
+	)
+	var mu sync.Mutex
+	var capturedProfiles []string
+	config, server, _, _ := newTLSServerConfig(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		var req sendRequest
+		_ = json.Unmarshal(body, &req)
+		mu.Lock()
+		capturedProfiles = append(capturedProfiles, req.MessagingProfileID)
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"data":{"id":"40385f64-5717-4562-b3fc-2c963f66afa6","to":[{"phone_number":"+15559876543","status":"queued"}]}}`))
+	}))
+	defer server.Close()
+	config.MessagingProfile = ""
+	config.TenantMessagingProfiles = map[string]string{
+		tenantA: profileA,
+		tenantB: profileB,
+	}
+	adapter, err := New(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer adapter.Close()
+
+	attemptA := validAttempt()
+	attemptA.Meta.TenantID = tenantA
+	if _, err := adapter.Submit(context.Background(), attemptA); err != nil {
+		t.Fatalf("tenantA submit err=%v", err)
+	}
+
+	attemptB := validAttempt()
+	attemptB.Meta.TenantID = tenantB
+	if _, err := adapter.Submit(context.Background(), attemptB); err != nil {
+		t.Fatalf("tenantB submit err=%v", err)
+	}
+
+	attemptC := validAttempt()
+	attemptC.Meta.TenantID = tenantC
+	resC, err := adapter.Submit(context.Background(), attemptC)
+	if err == nil || resC.Outcome != provider.SubmitRejected || resC.CanonicalError != provider.ErrorNoRoute {
+		t.Fatalf("unmapped tenantC must fail closed: res=%+v err=%v", resC, err)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if len(capturedProfiles) != 2 || capturedProfiles[0] != profileA || capturedProfiles[1] != profileB {
+		t.Fatalf("unexpected messaging profiles: %v", capturedProfiles)
+	}
+}

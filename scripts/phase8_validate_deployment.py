@@ -153,7 +153,7 @@ IMAGE_PORTS = {
 }
 IMAGE_COMMANDS = {
     **{name: ["/app/service"] for name in PRODUCTION_IMAGES if name != "web"},
-    "web": ["/usr/bin/nginx"],
+    "web": ["/usr/sbin/nginx"],
 }
 DASHBOARD_SPECS = {
     "01-slo-error-budget.json": ("sms-slo-error-budget", "01 SLO and Error Budget"),

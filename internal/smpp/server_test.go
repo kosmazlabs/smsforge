@@ -248,6 +248,59 @@ func TestServerRejectsOversizeAndSlowloris(t *testing.T) {
 	_ = slow.Close()
 }
 
+func TestServerUserMessageReferenceWraparoundDoesNotCollide(t *testing.T) {
+	t.Parallel()
+	repository := newFakeRepository()
+	submitter := &fakeSubmitter{}
+	_, address, stop := startTestServer(t, repository, submitter, nil)
+	defer stop()
+
+	withRef := func(ref uint16) []byte {
+		body := submitBody("trx", "HEADER", "905551112233", 0, []byte("wrapped-ref"))
+		tlv := make([]byte, 6)
+		binary.BigEndian.PutUint16(tlv[0:2], 0x0204) // user_message_reference TLV
+		binary.BigEndian.PutUint16(tlv[2:4], 2)
+		binary.BigEndian.PutUint16(tlv[4:6], ref)
+		return append(body, tlv...)
+	}
+
+	conn1 := dialTestServer(t, address)
+	defer conn1.Close()
+	writeTestPDU(t, conn1, bindPDU(CommandBindTransmitter, 1, "customer-a", "correct-horse-battery"))
+	if resp := readTestPDU(t, conn1); resp.CommandStatus != StatusOK {
+		t.Fatalf("bind1=%+v", resp)
+	}
+	writeTestPDU(t, conn1, PDU{CommandID: CommandSubmitSM, Sequence: 2, Body: withRef(42)})
+	if resp := readTestPDU(t, conn1); resp.CommandStatus != StatusOK {
+		t.Fatalf("submit1=%+v", resp)
+	}
+	writeTestPDU(t, conn1, PDU{CommandID: CommandSubmitSM, Sequence: 3, Body: withRef(42)})
+	if resp := readTestPDU(t, conn1); resp.CommandStatus != StatusOK {
+		t.Fatalf("submit2=%+v", resp)
+	}
+
+	conn2 := dialTestServer(t, address)
+	defer conn2.Close()
+	writeTestPDU(t, conn2, bindPDU(CommandBindTransmitter, 1, "customer-a", "correct-horse-battery"))
+	if resp := readTestPDU(t, conn2); resp.CommandStatus != StatusOK {
+		t.Fatalf("bind2=%+v", resp)
+	}
+	writeTestPDU(t, conn2, PDU{CommandID: CommandSubmitSM, Sequence: 2, Body: withRef(42)})
+	if resp := readTestPDU(t, conn2); resp.CommandStatus != StatusOK {
+		t.Fatalf("submit3=%+v", resp)
+	}
+
+	submitter.mu.Lock()
+	keys := append([]string(nil), submitter.keys...)
+	submitter.mu.Unlock()
+	if len(keys) != 3 {
+		t.Fatalf("expected 3 submits, got %d (%v)", len(keys), keys)
+	}
+	if keys[0] == keys[1] || keys[0] == keys[2] || keys[1] == keys[2] {
+		t.Fatalf("wrapped 16-bit user_message_reference collided across submits/binds: %v", keys)
+	}
+}
+
 func TestServerConfigurationFailsClosedOutsideLocalCI(t *testing.T) {
 	t.Parallel()
 	config := testServerConfig()
@@ -331,6 +384,7 @@ func (repository *fakeRepository) SettleDelivery(_ context.Context, _ Principal,
 type fakeSubmitter struct {
 	mu      sync.Mutex
 	command worker.SubmitCommand
+	keys    []string
 	block   <-chan struct{}
 	err     error
 }
@@ -338,6 +392,7 @@ type fakeSubmitter struct {
 func (submitter *fakeSubmitter) Submit(ctx context.Context, command worker.SubmitCommand) (worker.Response, bool, error) {
 	submitter.mu.Lock()
 	submitter.command = command
+	submitter.keys = append(submitter.keys, command.IdempotencyKey)
 	submitter.mu.Unlock()
 	if submitter.block != nil {
 		select {

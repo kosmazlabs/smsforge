@@ -727,7 +727,7 @@ def main() -> int:
             "provider-gateway": {
                 "enabled": False,
                 "image": "web",
-                "command": ["/usr/bin/nginx"],
+                "command": ["/usr/sbin/nginx"],
                 "args": ["--unsafe"],
                 "mode": "outbox",
                 "activationStage": "api",

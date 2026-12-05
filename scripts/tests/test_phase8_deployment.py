@@ -407,7 +407,7 @@ class DeploymentPackageTests(unittest.TestCase):
             "provider-gateway": {
                 "enabled": False,
                 "image": "web",
-                "command": ["/usr/bin/nginx"],
+                "command": ["/usr/sbin/nginx"],
                 "args": ["--unsafe"],
                 "mode": "outbox",
                 "activationStage": "api",

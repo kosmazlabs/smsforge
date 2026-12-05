@@ -96,11 +96,17 @@ Production additionally requires an explicit canonical
 `PROVIDER_GATEWAY_ACTOR_ID`, an approved `PROVIDER_CREDENTIAL_REF` using the
 `vault://` or `kms://` scheme, exact provider hosts in
 `EGRESS_ALLOWED_HOSTS`, and TLS for SMPP. Endpoint/TLS/redirect checks remain
-inside each adapter as a second fence. Callback-capable production additionally
-requires canonical `PROVIDER_CALLBACK_TENANT_ID` and
-`TELNYX_MESSAGING_PROFILE_ID`; callback payloads cannot override either value.
+inside each adapter as a second fence. Callback-capable production for `telnyx_rest` requires either a multi-tenant 1-to-1
+`PROVIDER_TELNYX_TENANT_PROFILES` mapping (`<messaging_profile_uuid>=<tenant_uuid>,...`)
+or a single-tenant `PROVIDER_CALLBACK_TENANT_ID` + `TELNYX_MESSAGING_PROFILE_ID` binding.
+Inbound Ed25519 signatures are verified before extracting `messaging_profile_id`, and
+unmapped or mismatched profiles fail closed with `401 Unauthorized` so callbacks can
+never be misrouted across tenants. Outbound `telnyx_rest` submits also select each
+tenant's configured `messaging_profile_id` and fail closed for unmapped tenants.
+For upstream SMPP (`telnyx_smpp` / `generic_smpp`), each gateway instance binds to one
+`PROVIDER_CALLBACK_TENANT_ID`.
 Every active-primary provider process also requires one explicit canonical
-`PROVIDER_MAINTENANCE_TENANT_ID`; when a callback tenant is configured the two
+`PROVIDER_MAINTENANCE_TENANT_ID`; when a single callback tenant is configured the two
 tenant bindings must be identical. A real adapter must supply the optional,
 side-effect-free `OutcomeQuerier` extension or active-primary startup fails
 closed. No callback/deployment fallback chooses the maintenance tenant.

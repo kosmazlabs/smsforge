@@ -136,8 +136,8 @@ gateway path.
 At the canary stage, prove that only the approved canary can submit and receive a
 DLR. At provider and async stages, reconcile nonterminal messages, outbox lag,
 webhook retries, payment/invoice jobs and reporting jobs before declaring the
-release healthy. Store results using
-`docs/evidence/phase-8-production-release-template.md`.
+release healthy. Record operator verification results in your deployment log
+(see [Production Readiness Checklist](../guides/release-handover-checklist.md)).
 
 ## Rollback
 

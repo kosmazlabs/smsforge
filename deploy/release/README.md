@@ -1,11 +1,5 @@
 # Release evidence inventory
 
-The exact eight-image cross-surface audit and remaining independent OCI
-promotion boundary are recorded in
-[the consolidated local evidence](../../docs/evidence/production-media-packaging-standby-cdr-local-2026-08-30.md).
-Its local PASS is an inventory/tooling result, not a signed candidate release
-or production approval.
-
 `scripts/phase8_build_release_evidence.py` creates a deterministic inventory for
 one candidate release. It binds all eight production image names, the multi-arch
 manifest and `amd64`/`arm64` digest declarations, actual SPDX/CycloneDX SBOM

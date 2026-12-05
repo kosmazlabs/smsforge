@@ -108,7 +108,7 @@ audit events. After the canary record message ID, submit response and DLR from
 authoritative systems. Before async activation reconcile accepted/nonterminal
 messages, outbox, webhook attempts, payment/invoice state and ledgers.
 
-Use `docs/evidence/phase-8-dr-drill-template.md`. Measure RPO from authoritative
+Measure RPO from authoritative
 last-acknowledged primary state versus recovered state, not from an estimate.
 Measure RTO from declared recovery start to the predeclared critical business
 flow being verified. Leave the objectives `NOT ASSESSED` unless all raw evidence

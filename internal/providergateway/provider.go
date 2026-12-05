@@ -136,10 +136,16 @@ func buildProvider(
 			closeOwnedBackend()
 			return providerRuntime{}, errors.Join(ErrProviderConstruction, ErrProviderCredentialUnavailable)
 		}
+		tenantProfiles, err := resolveTelnyxTenantProfiles(runtime)
+		if err != nil {
+			closeOwnedBackend()
+			return providerRuntime{}, ErrProviderConstruction
+		}
 		created, err := telnyxrest.New(telnyxrest.Config{
 			ProviderID: runtime.ProviderID, BaseURL: runtime.RESTBaseURL,
 			APIKeyRef: string(CredentialAPIKey), MessagingProfile: runtime.TelnyxMessagingProfileID,
-			Capabilities: capabilities, Production: loaded.IsProduction(),
+			TenantMessagingProfiles: tenantProfiles,
+			Capabilities:            capabilities, Production: loaded.IsProduction(),
 			AllowLocalFixture: localFixtureEnvironment(loaded.Environment),
 			RootCAs:           ports.RootCAs, Now: clock.Now, Secrets: secrets, Payloads: ports.RESTPayloads,
 		})

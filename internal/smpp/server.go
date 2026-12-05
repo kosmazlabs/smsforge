@@ -454,9 +454,13 @@ func (current *session) processSubmit(parent context.Context, pdu PDU) {
 		_ = current.writeStatus(CommandSubmitSMResp, StatusSystemError, pdu.Sequence, "")
 		return
 	}
+	// SMPP v3.4 user_message_reference (TLV 0x0204) is a 16-bit value (0..65535)
+	// that wraps rapidly on active ESMEs inside the 30+ day idempotency window.
+	// Always scope idempotency to the bind connection and PDU sequence so
+	// wrapped 16-bit references never collide with or reject newer traffic.
 	idempotency := fmt.Sprintf("smpp:%s:%s:%d", principal.CredentialID, current.connectionID, pdu.Sequence)
 	if parsed.UserMessageReference != nil {
-		idempotency = fmt.Sprintf("smpp:%s:ref:%d", principal.CredentialID, *parsed.UserMessageReference)
+		idempotency = fmt.Sprintf("smpp:%s:%s:%d:ref:%d", principal.CredentialID, current.connectionID, pdu.Sequence, *parsed.UserMessageReference)
 	}
 	externalID := idempotency
 	response, _, err := current.server.submitter.Submit(operationContext, worker.SubmitCommand{

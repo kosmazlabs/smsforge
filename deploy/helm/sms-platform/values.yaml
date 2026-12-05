@@ -218,7 +218,7 @@ components:
   web:
     enabled: true
     image: web
-    command: ["/usr/bin/nginx"]
+    command: ["/usr/sbin/nginx"]
     args: ["-g", "daemon off;"]
     mode: ""
     replicas: 2

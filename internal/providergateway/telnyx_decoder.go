@@ -20,13 +20,12 @@ type providerIngestStore interface {
 }
 
 type telnyxCallbackDecoder struct {
-	deploymentID string
-	tenantID     string
-	providerID   string
-	profileID    string
-	keyRef       string
-	credentials  CredentialBackend
-	repository   providerIngestStore
+	deploymentID   string
+	profileTenants map[string]string
+	providerID     string
+	keyRef         string
+	credentials    CredentialBackend
+	repository     providerIngestStore
 }
 
 func newTelnyxCallbackDecoder(
@@ -35,16 +34,16 @@ func newTelnyxCallbackDecoder(
 	credentials CredentialBackend,
 	repository providerIngestStore,
 ) (provideringest.CallbackDecoder, error) {
-	if !validUUID(deploymentID) || !validUUID(runtime.CallbackTenantID) || !validUUID(runtime.ActorID) ||
-		!validUUID(runtime.TelnyxMessagingProfileID) || runtime.Mode != ModeTelnyxREST ||
-		!safeIdentifier(runtime.ProviderID, 128) || !approvedSecretReference(runtime.ProviderCredentialRef) ||
+	profileTenants, err := resolveTelnyxProfileTenants(runtime)
+	if err != nil || !validUUID(deploymentID) || !validUUID(runtime.ActorID) ||
+		runtime.Mode != ModeTelnyxREST || !safeIdentifier(runtime.ProviderID, 128) ||
+		!approvedSecretReference(runtime.ProviderCredentialRef) ||
 		credentials == nil || repository == nil {
 		return nil, ErrCallbackAuthentication
 	}
 	return &telnyxCallbackDecoder{
-		deploymentID: deploymentID, tenantID: runtime.CallbackTenantID, providerID: runtime.ProviderID,
-		profileID: runtime.TelnyxMessagingProfileID, keyRef: runtime.ProviderCredentialRef,
-		credentials: credentials, repository: repository,
+		deploymentID: deploymentID, profileTenants: profileTenants, providerID: runtime.ProviderID,
+		keyRef: runtime.ProviderCredentialRef, credentials: credentials, repository: repository,
 	}, nil
 }
 
@@ -81,17 +80,18 @@ func (decoder *telnyxCallbackDecoder) DecodeDelivery(
 	now time.Time,
 ) (provideringest.DeliveryCallback, error) {
 	data, err := decodeTelnyxEvent(raw)
-	if err != nil || !decoder.principal(principal) || data.EventType != "message.finalized" ||
+	if err != nil || data.EventType != "message.finalized" ||
 		data.RecordType != "event" || !validUUID(data.ID) || data.OccurredAt.IsZero() {
 		return provideringest.DeliveryCallback{}, provideringest.ErrInvalidCallback
 	}
 	var payload telnyxMessagePayload
 	if json.Unmarshal(data.Payload, &payload) != nil || payload.RecordType != "message" ||
-		payload.Direction != "outbound" || !validUUID(payload.ID) || payload.MessagingProfileID != decoder.profileID ||
+		payload.Direction != "outbound" || !validUUID(payload.ID) ||
+		!decoder.matchesPrincipal(principal, payload.MessagingProfileID) ||
 		len(payload.To) != 1 || !safeIdentifier(payload.To[0].Status, 64) {
 		return provideringest.DeliveryCallback{}, provideringest.ErrInvalidCallback
 	}
-	reference, err := decoder.persist(ctx, data.ID, raw)
+	reference, err := decoder.persist(ctx, principal.TenantID, data.ID, raw)
 	if err != nil {
 		return provideringest.DeliveryCallback{}, provideringest.ErrUnavailable
 	}
@@ -108,25 +108,25 @@ func (decoder *telnyxCallbackDecoder) DecodeInbound(
 	now time.Time,
 ) (provideringest.InboundCallback, error) {
 	data, err := decodeTelnyxEvent(raw)
-	if err != nil || !decoder.principal(principal) || data.EventType != "message.received" ||
+	if err != nil || data.EventType != "message.received" ||
 		data.RecordType != "event" || !validUUID(data.ID) || data.OccurredAt.IsZero() {
 		return provideringest.InboundCallback{}, provideringest.ErrInvalidCallback
 	}
 	var payload telnyxMessagePayload
 	if json.Unmarshal(data.Payload, &payload) != nil || payload.RecordType != "message" ||
 		payload.Direction != "inbound" || payload.Type != "SMS" || !validUUID(payload.ID) ||
-		payload.MessagingProfileID != decoder.profileID || !validTelnyxPhone(payload.From.PhoneNumber) ||
+		!decoder.matchesPrincipal(principal, payload.MessagingProfileID) || !validTelnyxPhone(payload.From.PhoneNumber) ||
 		len(payload.To) != 1 || !validTelnyxPhone(payload.To[0].PhoneNumber) || payload.Text == "" ||
 		len(payload.Text) > 4096 || payload.ReceivedAt.IsZero() || len(payload.Media) != 0 {
 		return provideringest.InboundCallback{}, provideringest.ErrInvalidCallback
 	}
 	source := []byte(payload.From.PhoneNumber)
-	token, err := providerSourceToken(ctx, decoder.credentials, decoder.keyRef, decoder.tenantID, source)
+	token, err := providerSourceToken(ctx, decoder.credentials, decoder.keyRef, principal.TenantID, source)
 	zero(source)
 	if err != nil {
 		return provideringest.InboundCallback{}, provideringest.ErrUnavailable
 	}
-	reference, err := decoder.persist(ctx, data.ID, raw)
+	reference, err := decoder.persist(ctx, principal.TenantID, data.ID, raw)
 	if err != nil {
 		return provideringest.InboundCallback{}, provideringest.ErrUnavailable
 	}
@@ -138,10 +138,10 @@ func (decoder *telnyxCallbackDecoder) DecodeInbound(
 	}, nil
 }
 
-func (decoder *telnyxCallbackDecoder) persist(ctx context.Context, eventID string, raw []byte) (string, error) {
-	blobID := provideringest.StableUUID(decoder.deploymentID, decoder.tenantID, decoder.providerID, "telnyx-blob", eventID)
+func (decoder *telnyxCallbackDecoder) persist(ctx context.Context, tenantID, eventID string, raw []byte) (string, error) {
+	blobID := provideringest.StableUUID(decoder.deploymentID, tenantID, decoder.providerID, "telnyx-blob", eventID)
 	nonce, ciphertext, err := sealProviderBlob(
-		ctx, decoder.credentials, decoder.keyRef, decoder.deploymentID, decoder.tenantID, decoder.providerID,
+		ctx, decoder.credentials, decoder.keyRef, decoder.deploymentID, tenantID, decoder.providerID,
 		"telnyx-callback-v1", blobID, eventID, raw,
 	)
 	if err != nil {
@@ -149,7 +149,7 @@ func (decoder *telnyxCallbackDecoder) persist(ctx context.Context, eventID strin
 	}
 	digest := sha256.Sum256(ciphertext)
 	_, err = decoder.repository.StoreSecureBlob(ctx, provideringest.SecureBlobInput{
-		TenantID: decoder.tenantID, ID: blobID, ProviderID: decoder.providerID, ProviderEventKey: eventID,
+		TenantID: tenantID, ID: blobID, ProviderID: decoder.providerID, ProviderEventKey: eventID,
 		KeyRef: decoder.keyRef, Nonce: nonce, Ciphertext: ciphertext, CiphertextHash: digest,
 	})
 	zero(nonce)
@@ -160,8 +160,12 @@ func (decoder *telnyxCallbackDecoder) persist(ctx context.Context, eventID strin
 	return "enc://provider-ingest/" + blobID, nil
 }
 
-func (decoder *telnyxCallbackDecoder) principal(value provideringest.Principal) bool {
-	return decoder != nil && value.TenantID == decoder.tenantID && value.ProviderID == decoder.providerID
+func (decoder *telnyxCallbackDecoder) matchesPrincipal(value provideringest.Principal, profileID string) bool {
+	if decoder == nil || value.ProviderID != decoder.providerID {
+		return false
+	}
+	expectedTenant, ok := decoder.profileTenants[profileID]
+	return ok && value.TenantID == expectedTenant
 }
 
 func decodeTelnyxEvent(raw []byte) (telnyxEventData, error) {

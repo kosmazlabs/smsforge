@@ -24,16 +24,18 @@ func TestTelnyxCallbackAuthenticatorVerifiesRawBodyTimestampAndExactHeaders(t *t
 	backend := &recordingCredentials{values: map[CredentialField][]byte{
 		CredentialTelnyxPublicKey: []byte(base64.StdEncoding.EncodeToString(public)),
 	}}
+	const testProfile = "a0000000-0000-4000-8000-000000000099"
 	runtime := RuntimeConfig{
 		CallbackTenantID: "a0000000-0000-4000-8000-000000000001",
 		ProviderID:       "telnyx", ProviderCredentialRef: "vault://secret/providers/telnyx",
+		TelnyxMessagingProfileID: testProfile,
 	}
 	authenticator, err := newTelnyxCallbackAuthenticator(runtime, backend)
 	if err != nil {
 		t.Fatal(err)
 	}
 	now := time.Unix(1_800_000_000, 0).UTC()
-	body := []byte(`{"data":{"id":"a0000000-0000-4000-8000-000000000002"}}`)
+	body := []byte(`{"data":{"id":"a0000000-0000-4000-8000-000000000002","payload":{"messaging_profile_id":"` + testProfile + `"}}}`)
 	timestamp := strconv.FormatInt(now.Unix(), 10)
 	signed := append([]byte(timestamp+"|"), body...)
 	signature := ed25519.Sign(private, signed)
@@ -81,15 +83,16 @@ func TestTelnyxCallbackAuthenticatorConcurrentFreshCredentialReads(t *testing.T)
 	backend := &recordingCredentials{values: map[CredentialField][]byte{
 		CredentialTelnyxPublicKey: []byte(base64.StdEncoding.EncodeToString(private.Public().(ed25519.PublicKey))),
 	}}
+	const testProfile = "a0000000-0000-4000-8000-000000000099"
 	authenticator, err := newTelnyxCallbackAuthenticator(RuntimeConfig{
 		CallbackTenantID: "a0000000-0000-4000-8000-000000000001", ProviderID: "telnyx",
-		ProviderCredentialRef: "vault://secret/providers/telnyx",
+		ProviderCredentialRef: "vault://secret/providers/telnyx", TelnyxMessagingProfileID: testProfile,
 	}, backend)
 	if err != nil {
 		t.Fatal(err)
 	}
 	now := time.Unix(1_800_000_000, 0).UTC()
-	body := []byte(`{"data":{}}`)
+	body := []byte(`{"data":{"payload":{"messaging_profile_id":"` + testProfile + `"}}}`)
 	headers := signedHeaders(private, body, strconv.FormatInt(now.Unix(), 10))
 	var group sync.WaitGroup
 	for index := 0; index < 32; index++ {
@@ -102,6 +105,56 @@ func TestTelnyxCallbackAuthenticatorConcurrentFreshCredentialReads(t *testing.T)
 		}()
 	}
 	group.Wait()
+}
+
+func TestTelnyxCallbackAuthenticatorRoutesMultiTenantProfilesAndFailsClosedOnUnknown(t *testing.T) {
+	const (
+		tenantA  = "a0000000-0000-4000-8000-00000000000a"
+		tenantB  = "a0000000-0000-4000-8000-00000000000b"
+		profileA = "b0000000-0000-4000-8000-00000000000a"
+		profileB = "b0000000-0000-4000-8000-00000000000b"
+		profileX = "b0000000-0000-4000-8000-00000000000f"
+	)
+	seed := make([]byte, ed25519.SeedSize)
+	for index := range seed {
+		seed[index] = byte(index + 7)
+	}
+	private := ed25519.NewKeyFromSeed(seed)
+	backend := &recordingCredentials{values: map[CredentialField][]byte{
+		CredentialTelnyxPublicKey: []byte(base64.StdEncoding.EncodeToString(private.Public().(ed25519.PublicKey))),
+	}}
+	authenticator, err := newTelnyxCallbackAuthenticator(RuntimeConfig{
+		ProviderID:            "telnyx",
+		ProviderCredentialRef: "vault://secret/providers/telnyx",
+		TelnyxTenantProfiles:  map[string]string{profileA: tenantA, profileB: tenantB},
+	}, backend)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1_800_000_000, 0).UTC()
+	ts := strconv.FormatInt(now.Unix(), 10)
+
+	bodyA := []byte(`{"data":{"payload":{"messaging_profile_id":"` + profileA + `"}}}`)
+	principalA, err := authenticator.Authenticate(context.Background(), provideringest.CallbackDelivery, signedHeaders(private, bodyA, ts), bodyA, now)
+	if err != nil || principalA.TenantID != tenantA {
+		t.Fatalf("tenantA routing: principal=%+v err=%v", principalA, err)
+	}
+
+	bodyB := []byte(`{"data":{"payload":{"messaging_profile_id":"` + profileB + `"}}}`)
+	principalB, err := authenticator.Authenticate(context.Background(), provideringest.CallbackInbound, signedHeaders(private, bodyB, ts), bodyB, now)
+	if err != nil || principalB.TenantID != tenantB {
+		t.Fatalf("tenantB routing: principal=%+v err=%v", principalB, err)
+	}
+
+	bodyUnknown := []byte(`{"data":{"payload":{"messaging_profile_id":"` + profileX + `"}}}`)
+	if _, err := authenticator.Authenticate(context.Background(), provideringest.CallbackInbound, signedHeaders(private, bodyUnknown, ts), bodyUnknown, now); !errors.Is(err, provideringest.ErrUnauthorized) {
+		t.Fatalf("unmapped profile must fail closed: err=%v", err)
+	}
+
+	bodyMissing := []byte(`{"data":{"payload":{}}}`)
+	if _, err := authenticator.Authenticate(context.Background(), provideringest.CallbackDelivery, signedHeaders(private, bodyMissing, ts), bodyMissing, now); !errors.Is(err, provideringest.ErrUnauthorized) {
+		t.Fatalf("missing profile must fail closed: err=%v", err)
+	}
 }
 
 func signedHeaders(private ed25519.PrivateKey, body []byte, timestamp string) http.Header {

@@ -84,8 +84,8 @@ Prove there were no network calls using the isolated host's network controls and
 audit logs. Verify bundle and per-file hashes, both architectures, SBOM parsing,
 detached signature result and pinned trust identity, external dependency readiness,
 rendered Kubernetes policies,
-image IDs and application/provider canary. Use
-`docs/evidence/phase-8-offline-bundle-template.md`.
+image IDs and application/provider canary. Record verification artifacts in your
+release log (see [Production Readiness Checklist](../guides/release-handover-checklist.md)).
 
 ## Rollback
 

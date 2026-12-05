@@ -56,34 +56,36 @@ type Payload struct {
 }
 
 type Config struct {
-	ProviderID        string
-	BaseURL           string
-	APIKeyRef         string
-	MessagingProfile  string
-	Capabilities      provider.Capabilities
-	Production        bool
-	AllowLocalFixture bool
-	RequestTimeout    time.Duration
-	MaxResponseBytes  int64
-	RootCAs           *x509.CertPool
-	Now               func() time.Time
-	Secrets           SecretProvider
-	Payloads          PayloadResolver
+	ProviderID              string
+	BaseURL                 string
+	APIKeyRef               string
+	MessagingProfile        string
+	TenantMessagingProfiles map[string]string
+	Capabilities            provider.Capabilities
+	Production              bool
+	AllowLocalFixture       bool
+	RequestTimeout          time.Duration
+	MaxResponseBytes        int64
+	RootCAs                 *x509.CertPool
+	Now                     func() time.Time
+	Secrets                 SecretProvider
+	Payloads                PayloadResolver
 }
 
 type Adapter struct {
-	providerID       string
-	baseURL          *url.URL
-	apiKeyRef        string
-	messagingProfile string
-	capabilities     provider.Capabilities
-	requestTimeout   time.Duration
-	maxResponseBytes int64
-	now              func() time.Time
-	secrets          SecretProvider
-	payloads         PayloadResolver
-	client           *http.Client
-	transport        *http.Transport
+	providerID              string
+	baseURL                 *url.URL
+	apiKeyRef               string
+	messagingProfile        string
+	tenantMessagingProfiles map[string]string
+	capabilities            provider.Capabilities
+	requestTimeout          time.Duration
+	maxResponseBytes        int64
+	now                     func() time.Time
+	secrets                 SecretProvider
+	payloads                PayloadResolver
+	client                  *http.Client
+	transport               *http.Transport
 }
 
 var _ provider.ProviderAdapter = (*Adapter)(nil)
@@ -124,11 +126,19 @@ func New(config Config) (*Adapter, error) {
 			RootCAs:    config.RootCAs,
 		},
 	}
+	var tenantProfiles map[string]string
+	if len(config.TenantMessagingProfiles) > 0 {
+		tenantProfiles = make(map[string]string, len(config.TenantMessagingProfiles))
+		for tenantID, profileID := range config.TenantMessagingProfiles {
+			tenantProfiles[tenantID] = profileID
+		}
+	}
 	return &Adapter{
 		providerID: config.ProviderID, baseURL: baseURL,
 		apiKeyRef: config.APIKeyRef, messagingProfile: config.MessagingProfile,
-		capabilities:   cloneCapabilities(withCapabilityDefaults(config.Capabilities)),
-		requestTimeout: config.RequestTimeout, maxResponseBytes: config.MaxResponseBytes,
+		tenantMessagingProfiles: tenantProfiles,
+		capabilities:            cloneCapabilities(withCapabilityDefaults(config.Capabilities)),
+		requestTimeout:          config.RequestTimeout, maxResponseBytes: config.MaxResponseBytes,
 		now: config.Now, secrets: config.Secrets, payloads: config.Payloads,
 		client: &http.Client{
 			Transport: transport,
@@ -150,10 +160,33 @@ func (adapter *Adapter) Close() {
 
 func validateConfig(config Config) (*url.URL, error) {
 	parsed, err := url.Parse(config.BaseURL)
+	hasSingleProfile := validUUID(config.MessagingProfile)
+	hasTenantProfiles := len(config.TenantMessagingProfiles) > 0
+	if !hasSingleProfile && !hasTenantProfiles {
+		return nil, ErrInvalidConfig
+	}
+	if config.MessagingProfile != "" && !hasSingleProfile {
+		return nil, ErrInvalidConfig
+	}
+	if hasTenantProfiles {
+		if len(config.TenantMessagingProfiles) > 256 {
+			return nil, ErrInvalidConfig
+		}
+		seenProfiles := make(map[string]struct{}, len(config.TenantMessagingProfiles))
+		for tenantID, profileID := range config.TenantMessagingProfiles {
+			if !validUUID(tenantID) || !validUUID(profileID) {
+				return nil, ErrInvalidConfig
+			}
+			if _, dup := seenProfiles[profileID]; dup {
+				return nil, ErrInvalidConfig
+			}
+			seenProfiles[profileID] = struct{}{}
+		}
+	}
 	if err != nil || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" ||
 		parsed.Hostname() == "" || strings.TrimSuffix(parsed.Path, "/") != "/v2" ||
 		!safeIdentifier(config.ProviderID, 128) || !safeSecretRef(config.APIKeyRef) ||
-		!validUUID(config.MessagingProfile) || config.Secrets == nil || config.Payloads == nil ||
+		config.Secrets == nil || config.Payloads == nil ||
 		config.RequestTimeout < 100*time.Millisecond || config.RequestTimeout > 30*time.Second ||
 		config.MaxResponseBytes < 1024 || config.MaxResponseBytes > 4<<20 ||
 		config.Capabilities.SupportsTRNLI ||
@@ -223,9 +256,17 @@ func (adapter *Adapter) Submit(ctx context.Context, attempt provider.DispatchAtt
 	if !validPayload(payload) || !encodingSupported(attempt.Message.Encoding, adapter.capabilities) {
 		return rejected(core.CodeInvalidRequest, core.ErrorValidation)
 	}
+	messagingProfileID := adapter.messagingProfile
+	if len(adapter.tenantMessagingProfiles) > 0 {
+		mapped, ok := adapter.tenantMessagingProfiles[attempt.Meta.TenantID]
+		if !ok || !validUUID(mapped) {
+			return rejected(provider.ErrorNoRoute, core.ErrorPermanent)
+		}
+		messagingProfileID = mapped
+	}
 	requestBody := sendRequest{
 		To: payload.To, From: payload.From, Text: payload.Text,
-		MessagingProfileID: adapter.messagingProfile,
+		MessagingProfileID: messagingProfileID,
 		Encoding:           telnyxEncoding(attempt.Message.Encoding),
 	}
 	encoded, err := json.Marshal(requestBody)

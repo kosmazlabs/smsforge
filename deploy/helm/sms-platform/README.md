@@ -1,36 +1,13 @@
-# SMS Platform production application chart
+# SMSForge Kubernetes Helm Chart
 
-The current bounded packaging/standby/final-CDR implementation and its exact
-non-production claim boundary are recorded in
-[the consolidated local evidence](../../../docs/evidence/production-media-packaging-standby-cdr-local-2026-08-30.md).
-That PASS does not activate the zero-replica media graph or prove a physical
-standby, live Dialogic/vendor behavior, or production acceptance.
-
-This chart deploys only the repository's application binaries and web image. It
-does not install or claim ownership of PostgreSQL, Redis, Redpanda, ClickHouse,
-S3, OTel, ingress, secret management, epoch authority or an egress/provider
-gateway. Every external dependency must supply a pinned release, artifact
-digest, configuration checksum, readiness evidence, explicit CIDRs/ports and
-pre-provisioned Secret reference.
+This chart deploys the SMSForge application binaries and React Web Console (`/usr/sbin/nginx`) on Kubernetes. It does not install or claim ownership of PostgreSQL, Redis, Redpanda, ClickHouse, S3, OTel, ingress, secret management, epoch authority, or an egress/provider gateway. Every external dependency must supply a pinned release, artifact digest, configuration checksum, readiness reference, explicit CIDRs/ports, and pre-provisioned Secret reference.
 
 Use three layers of values in this order: `values.yaml`, a reviewed site file,
 then either `values-primary.yaml` or `values-dr.yaml`. Defaults are deliberately
 incomplete and fail schema/template validation until the site supplies release
 identifiers, digest-only images and the external contracts.
 
-`images` is an exact eight-image release contract: `control-api`,
-`integration-gateway`, `media-gateway`, `message-api`, `pipeline-worker`,
-`provider-gateway`, `smpp-server` and `web`. It uses the same names as the release-evidence
-inventory. Each Go repository/digest must be built with
-`deploy/compose/Dockerfile.backend` and its matching `SERVICE` build argument;
-that image contains only the selected binary at `/app/service`. Every Go
-Deployment therefore selects its own image and executes `/app/service`.
-`provider-canary` deliberately reuses the `provider-gateway` image, and all
-pipeline Deployments deliberately reuse `pipeline-worker`. The web image keeps
-its nginx executable. Primary and warm-standby site files must reference the
-same reviewed eight manifest digests. The standby overlay runs exactly one static
-web replica and one passive provider-gateway replica; all API, worker, SMPP,
-integration, media and provider-canary replicas remain zero.
+`images` defines the seven core v1.0 images built from this repository (`control-api`, `integration-gateway`, `message-api`, `pipeline-worker`, `provider-gateway`, `smpp-server`, and `web`) plus an optional `media-gateway` placeholder reserved for the v2.0 voice/media roadmap. When `images.media-gateway.repository` and `images.media-gateway.digest` are left empty (default in v1.0), `media-gateway` is omitted from rendered Deployments and its replicas remain locked to zero. Each Go repository/digest is built with `deploy/compose/Dockerfile.backend` and its matching `SERVICE` build argument; that image contains only the selected binary at `/app/service`. Every Go Deployment therefore selects its own image and executes `/app/service`. `provider-canary` reuses the `provider-gateway` image, and all pipeline Deployments reuse `pipeline-worker`. The `web` image runs `/usr/sbin/nginx` (matching `nginx:1.29.1-alpine3.22`). Primary and warm-standby site files must reference the same reviewed image manifest digests. The standby overlay runs exactly one static web replica and one passive provider-gateway replica; all API, worker, SMPP, integration, media, and provider-canary replicas remain zero.
 
 Each enabled non-web component must set its own
 `components.<name>.runtimeSecretRef.name` in the reviewed primary site layer.

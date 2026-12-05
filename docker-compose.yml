@@ -211,7 +211,8 @@ services:
 
   control-api:
     <<: *go-base
-    image: smsforge/control-api:dev
+    image: localhost/smsforge/control-api:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend
@@ -230,7 +231,8 @@ services:
 
   message-api:
     <<: *go-base
-    image: smsforge/message-api:dev
+    image: localhost/smsforge/message-api:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend
@@ -248,7 +250,8 @@ services:
 
   outbox-worker: &pipeline-worker
     <<: *go-base
-    image: smsforge/pipeline-worker:dev
+    image: localhost/smsforge/pipeline-worker:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend
@@ -312,7 +315,8 @@ services:
 
   provider-gateway:
     <<: *go-base
-    image: smsforge/provider-gateway:dev
+    image: localhost/smsforge/provider-gateway:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend
@@ -335,7 +339,8 @@ services:
 
   smpp-server:
     <<: *go-base
-    image: smsforge/smpp-server:dev
+    image: localhost/smsforge/smpp-server:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend
@@ -356,7 +361,8 @@ services:
       retries: 15
 
   web:
-    image: smsforge/web:dev
+    image: localhost/smsforge/web:dev
+    pull_policy: build
     restart: unless-stopped
     build:
       context: .
@@ -371,6 +377,8 @@ services:
   gateway:
     image: caddy:2.10.2-alpine
     restart: unless-stopped
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-8080}
     depends_on:
       auth:
         condition: service_healthy
@@ -387,7 +395,8 @@ services:
 
   smsforge-cli:
     profiles: ["cli"]
-    image: smsforge/smsforge-cli:dev
+    image: localhost/smsforge/smsforge-cli:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: deploy/compose/Dockerfile.backend

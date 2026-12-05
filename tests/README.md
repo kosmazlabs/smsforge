@@ -50,11 +50,9 @@ Implemented entry points:
 The production release still requires the full-stack E2E, sustained 3,000 TPS
 and 8,000 TPS load stages, chaos tests, and signed evidence defined by the plan.
 
-The exact Phase 8 rate/duration and companion-scenario contract is locked in
-`phase8-load-profiles.json`. Results use
-`../docs/evidence/phase-8-load-acceptance-template.md`; both default to a
-non-acceptance/`NOT_RUN` state so the five-second Go benchmark cannot be
-misrepresented as T39–T41 evidence.
+The exact rate/duration and companion-scenario contract is locked in
+`phase8-load-profiles.json`, which defaults to a non-acceptance state so short
+local Go benchmarks are never misrepresented as sustained production load tests.
 
 The profile records current authoritative lane support. The general
 `/v1/messages` workflow is commercial regardless of the untrusted requested
